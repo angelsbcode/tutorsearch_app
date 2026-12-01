@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'catalog_screen.dart';
+import 'register_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -12,41 +12,53 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
 
-  int currentPage = 0;
+  int _currentPage = 0;
 
-  final List<Map<String, String>> slides = [
+  static const Color _brand = Color(0xFF3E54AC);
+  static const Color _background = Color(0xFFF6F8FC);
+  static const Color _heading = Color(0xFF151D3B);
+  static const Color _secondary = Color(0xFF64748B);
+
+  static const List<Map<String, String>> _slides = [
     {
       'image': 'images/onboarding/inicio.png',
       'title': 'Encuentra tutores para ti',
-      'description': 'Descubre compañeros que dominan tus materias y encuentra opciones que se adaptan a tus horarios.',
+      'description':
+          'Descubre compañeros que dominan tus materias '
+          'y encuentra opciones que se adaptan a tus horarios.',
     },
     {
       'image': 'images/onboarding/buscar.png',
       'title': 'Busca y compara perfiles',
-      'description': 'Filtra por materia, horario y modalidad. Encuentra al tutor ideal para aprender.',
+      'description':
+          'Filtra por materia, horario y modalidad. '
+          'Encuentra al tutor ideal para aprender.',
     },
     {
       'image': 'images/onboarding/agenda.png',
       'title': 'Organiza tus sesiones',
-      'description': 'Elige horarios, envía solicitudes y mantén todas tus tutorías organizadas.',
+      'description':
+          'Elige horarios, envía solicitudes y mantén '
+          'todas tus tutorías organizadas.',
     },
   ];
 
-  void irAlCatalogo() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const TutorCatalogScreen()),
+  void _irAlRegistro() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
   }
 
-  void siguiente() {
-    if (currentPage < slides.length - 1) {
+  void _siguiente() {
+    if (_currentPage < _slides.length - 1) {
+      if (!_controller.hasClients) return;
+
       _controller.nextPage(
         duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
+        curve: Curves.easeInOutCubic,
       );
     } else {
-      irAlCatalogo();
+      _irAlRegistro();
     }
   }
 
@@ -56,204 +68,228 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  Widget _construirEncabezado() {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: _brand,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Image.asset(
+            'images/buho.png',
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              return const Icon(Icons.school, color: Colors.white);
+            },
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'TutorUP',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: _heading,
+                ),
+              ),
+              Text(
+                'TUTORÍAS ENTRE COMPAÑEROS',
+                style: TextStyle(
+                  fontSize: 9,
+                  letterSpacing: 0.6,
+                  color: _secondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        TextButton(
+          onPressed: _irAlRegistro,
+          child: const Text(
+            'Omitir',
+            style: TextStyle(color: _brand, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _construirCarrusel(double altura) {
+    return SizedBox(
+      height: altura,
+      child: PageView.builder(
+        controller: _controller,
+        itemCount: _slides.length,
+        onPageChanged: (index) {
+          setState(() {
+            _currentPage = index;
+          });
+        },
+        itemBuilder: (context, index) {
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 5),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE9EEF9),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 706 / 1600,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: Image.asset(
+                    _slides[index]['image']!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: _brand,
+                          size: 48,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _construirIndicadores() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(_slides.length, (index) {
+        final seleccionado = _currentPage == index;
+
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: seleccionado ? 28 : 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: seleccionado ? _brand : const Color(0xFFCBD5E1),
+            borderRadius: BorderRadius.circular(20),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _construirBoton() {
+    final ultimaPagina = _currentPage == _slides.length - 1;
+
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        onPressed: _siguiente,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _brand,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              ultimaPagina ? 'Comenzar' : 'Siguiente',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(width: 10),
+            const Icon(Icons.arrow_forward_rounded, size: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    const azul = Color(0xFF3E54AC);
-
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FC),
+      backgroundColor: _background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
+            final compacto = constraints.maxHeight < 700;
+
             final padding = (constraints.maxWidth * 0.06)
-                .clamp(16.0, 32.0)
+                .clamp(16.0, 28.0)
                 .toDouble();
 
-            final imageHeight = (constraints.maxHeight * 0.43)
-                .clamp(210.0, 360.0)
+            final alturaImagen = (constraints.maxHeight * 0.40)
+                .clamp(160.0, 340.0)
                 .toDouble();
+
+            final espacio = compacto ? 14.0 : 22.0;
 
             return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
+                    constraints: const BoxConstraints(maxWidth: 520),
                     child: Padding(
                       padding: EdgeInsets.all(padding),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: azul,
-                                  borderRadius: BorderRadius.circular(13),
-                                ),
-                                child: Image.asset(
-                                  'images/buho.png',
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'TutorUP',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF151D3B),
-                                    ),
-                                  ),
-                                  Text(
-                                    'TUTORÍAS ENTRE COMPAÑEROS',
-                                    style: TextStyle(
-                                      fontSize: 8,
-                                      letterSpacing: 0.8,
-                                      color: Color(0xFF64748B),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Spacer(),
-                              TextButton(
-                                onPressed: irAlCatalogo,
-                                child: const Text(
-                                  'Omitir',
-                                  style: TextStyle(color: azul),
-                                ),
-                              ),
-                            ],
-                          ),
+                          _construirEncabezado(),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: espacio),
 
-                          SizedBox(
-                            height: imageHeight,
-                            child: PageView.builder(
-                              controller: _controller,
-                              itemCount: slides.length,
-                              onPageChanged: (index) {
-                                setState(() {
-                                  currentPage = index;
-                                });
-                              },
-                              itemBuilder: (context, index) {
-                                return Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE9EEF9),
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                  padding: const EdgeInsets.all(10),
-                                  child: Center(
-                                    child: AspectRatio(
-                                      aspectRatio: 706 / 1600,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(15),
-                                        child: Image.asset(
-                                          slides[index]['image']!,
-                                          fit: BoxFit.contain,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
+                          _construirCarrusel(alturaImagen),
 
-                          const SizedBox(height: 24),
+                          SizedBox(height: espacio),
 
                           Text(
-                            slides[currentPage]['title']!,
+                            _slides[_currentPage]['title']!,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 26,
+                            style: TextStyle(
+                              fontSize: compacto ? 22 : 26,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF151D3B),
+                              color: _heading,
                             ),
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
 
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 400),
                             child: Text(
-                              slides[currentPage]['description']!,
+                              _slides[_currentPage]['description']!,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                height: 1.6,
-                                color: Color(0xFF64748B),
+                              style: TextStyle(
+                                fontSize: compacto ? 13 : 15,
+                                height: 1.5,
+                                color: _secondary,
                               ),
                             ),
                           ),
 
-                          const SizedBox(height: 24),
+                          SizedBox(height: espacio),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(slides.length, (index) {
-                              final selected = currentPage == index;
+                          _construirIndicadores(),
 
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 300),
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                width: selected ? 28 : 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? azul
-                                      : const Color(0xFFCBD5E1),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              );
-                            }),
-                          ),
+                          SizedBox(height: espacio),
 
-                          const SizedBox(height: 25),
-
-                          SizedBox(
-                            height: 56,
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: siguiente,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: azul,
-                                foregroundColor: Colors.white,
-                                elevation: 3,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    currentPage == 2 ? 'Comenzar' : 'Siguiente',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  const Icon(Icons.arrow_forward_rounded),
-                                ],
-                              ),
-                            ),
-                          ),
+                          _construirBoton(),
                         ],
                       ),
                     ),

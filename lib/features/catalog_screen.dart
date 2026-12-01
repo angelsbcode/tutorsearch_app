@@ -19,7 +19,7 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
   String materiaSeleccionada = 'Todas';
   String textoBusqueda = '';
 
-  List<Tutor> get TutorFiltradas {
+  List<Tutor> get tutorFiltradas {
     return _repository.obtenerTutor().where((tutor) {
       final coincidenciaMateria =
           materiaSeleccionada == 'Todas' ||
@@ -204,7 +204,7 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                   const SizedBox(height: 20),
 
                   // Cuadrícula (Grid) de tutores filtrados
-                  TutorFiltradas.isEmpty
+                  tutorFiltradas.isEmpty
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 40.0),
@@ -248,9 +248,9 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                                 childAspectRatio:
                                     0.72, // Proporción de las tarjetas
                               ),
-                          itemCount: TutorFiltradas.length,
+                          itemCount: tutorFiltradas.length,
                           itemBuilder: (context, index) {
-                            final tutor = TutorFiltradas[index];
+                            final tutor = tutorFiltradas[index];
                             return Hero(
                               tag: 'tutor-${tutor.id}',
                               child: TutorCard(

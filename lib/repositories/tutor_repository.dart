@@ -5,7 +5,7 @@ class TutorRepository {
   final List<Tutor> tutorDemo = [
     const Tutor(
       id: '1',
-      nombre: 'Mariana Ruiz',
+      nombre: 'Maria Teresa',
       costo: 250.0,
       rutaImagen:
           'images/mariana.png', // Ajusta según tu asset o URLimages\mariana.png
@@ -14,7 +14,7 @@ class TutorRepository {
     ),
     const Tutor(
       id: '2',
-      nombre: 'Alejandro Pérez',
+      nombre: 'Mario Alberto Trejo',
       costo: 200.0,
       rutaImagen: 'images/alejandro.png',
       materia: 'Física I',

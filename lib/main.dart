@@ -1,22 +1,16 @@
 import 'package:flutter/material.dart';
-
-import 'features/splash_screen.dart';
-import 'providers/sesion_provider.dart';
-import 'core/core_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'firebase_options.dart';
-
-import 'package:provider/provider.dart';
-
-//import 'package:firebase_core/firebase_core.dart';
-//import 'firebase_options.dart';
+import 'core/core_theme.dart';
+import 'features/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-  options: DefaultFirebaseOptions.currentPlatform,
-);
-runApp(const MyApp());
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -25,10 +19,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Tutor Search App',
+      title: 'TutorUP',
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(), // <--- Aquí aplicas tu tema
-      home: const SplashScreen(), // Tu pantalla inicial
+      theme: buildAppTheme(),
+      home: const SplashScreen(),
     );
   }
 }
