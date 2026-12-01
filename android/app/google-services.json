@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "941496931666",
+    "project_id": "tutorsearchapp-b7d46",
+    "storage_bucket": "tutorsearchapp-b7d46.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:941496931666:android:9201954a1f99010473168b",
+        "android_client_info": {
+          "package_name": "com.example.tutorsearch_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBq-t-WKSHEIekAsyFMMtlNRoKYKcLe26A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
