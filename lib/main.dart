@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Huellitas Match',
+      title: 'Tutor Search App',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(), // <--- Aquí aplicas tu tema
       home: const SplashScreen(), // Tu pantalla inicial
