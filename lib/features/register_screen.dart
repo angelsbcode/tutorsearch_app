@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'login_screen.dart';
+import 'catalog_screen.dart';
+import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -17,6 +19,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
 
   bool _ocultarPassword = true;
+  bool _cargando = false;
+  final AuthService _auth = AuthService();
   String _tipoUsuario = 'Alumno';
 
   static const Color primario = Color(0xFF4659B8);
@@ -131,6 +135,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _crearCuentaConFirebase() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _cargando = true);
+    try {
+      await _auth.createAccount(
+        name: _nombreController.text,
+        email: _correoController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const TutorCatalogScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthService.messageFor(error))),
+      );
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
   }
 
   void _irAlLogin() {
@@ -401,7 +430,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               width: double.infinity,
                               height: alturaBoton,
                               child: ElevatedButton(
-                                onPressed: _crearCuenta,
+                                onPressed: _cargando ? null : _crearCuentaConFirebase,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primario,
                                   foregroundColor: Colors.white,
@@ -410,7 +439,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: const Text(
+                                child: _cargando
+                                    ? const CircularProgressIndicator(color: Colors.white)
+                                    : const Text(
                                   'Crear cuenta',
                                   style: TextStyle(
                                     fontSize: 15,

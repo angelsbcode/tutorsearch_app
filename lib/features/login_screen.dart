@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import 'catalog_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String correoInicial;
@@ -15,6 +17,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _ocultarPassword = true;
+  bool _cargando = false;
+  final AuthService _auth = AuthService();
 
   static const Color primario = Color(0xFF4659B8);
   static const Color borde = Color(0xFF74446B);
@@ -49,6 +53,30 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _iniciarSesionConFirebase() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _cargando = true);
+    try {
+      await _auth.signIn(
+        email: _correoController.text,
+        password: _passwordController.text,
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const TutorCatalogScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthService.messageFor(error))),
+      );
+    } finally {
+      if (mounted) setState(() => _cargando = false);
+    }
   }
 
   InputDecoration _decoracion(String textoSugerido, {Widget? sufijo}) {
@@ -214,7 +242,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: double.infinity,
                               height: 54,
                               child: ElevatedButton(
-                                onPressed: _iniciarSesion,
+                                onPressed: _cargando ? null : _iniciarSesionConFirebase,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primario,
                                   foregroundColor: Colors.white,
@@ -223,7 +251,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                 ),
-                                child: const Text(
+                                child: _cargando
+                                    ? const CircularProgressIndicator(color: Colors.white)
+                                    : const Text(
                                   'Iniciar sesión',
                                   style: TextStyle(
                                     fontSize: 16,
