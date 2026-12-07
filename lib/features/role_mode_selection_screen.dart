@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../core/core_theme.dart';
 import '../core/widgets/account_header.dart';
 import '../services/auth_service.dart';
-import 'edit_profile_screen.dart';
-import 'login_screen.dart';
-import 'student_tutor_search_screen.dart';
-import 'tutor_home_screen.dart';
+import 'shared/edit_profile_screen.dart';
+import 'auth/login_screen.dart';
+import 'student/student_tutor_search_screen.dart';
+import 'tutor/tutor_home_screen.dart';
 
 class RoleModeSelectionScreen extends StatefulWidget {
   const RoleModeSelectionScreen({super.key});

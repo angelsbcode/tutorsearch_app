@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../core/widgets/account_header.dart';
-import '../models/tutor_offering.dart';
-import '../models/tutoring_request.dart';
-import '../services/auth_service.dart';
-import '../services/tutoring_service.dart';
-import 'edit_profile_screen.dart';
-import 'login_screen.dart';
-import 'role_mode_selection_screen.dart';
+import '../../core/core_theme.dart';
+import '../../core/widgets/account_header.dart';
+import '../../models/tutor_model.dart';
+import '../../repositories/tutor_repository.dart';
+import '../../services/auth_service.dart';
+import '../shared/edit_profile_screen.dart';
+import '../auth/login_screen.dart';
+import '../student/student_tutor_offerings_screen.dart';
+import '../../models/tutor_offering.dart';
+import '../../models/tutoring_request.dart';
+import '../../services/tutoring_service.dart';
+import '../role_mode_selection_screen.dart';
 import 'tutor_agenda_screen.dart';
-import 'tutor_dashboard_screen.dart';
 import 'tutor_offerings_screen.dart';
-
+import '/features/tutor_dashboard_screen.dart';
+  
 class TutorHomeScreen extends StatefulWidget {
   const TutorHomeScreen({super.key, this.allowModeSwitch = false});
 

@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import 'auth_home_screen.dart';
+import '../../core/core_theme.dart';
+import '../auth_home_screen.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
-import '../services/auth_service.dart';
-import '../services/onboarding_preferences.dart';
+import '../../services/auth_service.dart';
+import '../../services/onboarding_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

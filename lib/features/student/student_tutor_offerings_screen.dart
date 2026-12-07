@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../models/tutor_offering.dart';
-import '../services/auth_service.dart';
-import '../services/tutoring_service.dart';
+import '../../core/core_theme.dart';
+import '../../models/tutor_offering.dart';
+import '../../services/auth_service.dart';
+import '../../services/tutoring_service.dart';
 
 class StudentTutorOfferingsScreen extends StatefulWidget {
   const StudentTutorOfferingsScreen({super.key});

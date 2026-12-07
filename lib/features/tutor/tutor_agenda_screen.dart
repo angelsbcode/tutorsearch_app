@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../models/tutoring_request.dart';
-import '../services/auth_service.dart';
-import '../services/tutoring_service.dart';
+import '../../core/core_theme.dart';
+import '../../models/tutoring_request.dart';
+import '../../services/auth_service.dart';
+import '../../services/tutoring_service.dart';
 
 class TutorAgendaScreen extends StatefulWidget {
   const TutorAgendaScreen({

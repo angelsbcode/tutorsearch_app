@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
+import '../../core/core_theme.dart';
 
 class TutorDetailsScreen extends StatelessWidget {
   final String nombre;

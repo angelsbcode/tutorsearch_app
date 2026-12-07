@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import 'auth_home_screen.dart';
+import '../../core/core_theme.dart';
+import '../auth_home_screen.dart';
 import 'login_screen.dart';
-import '../services/auth_service.dart';
+import '../../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});

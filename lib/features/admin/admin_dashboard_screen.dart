@@ -3,11 +3,11 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../core/widgets/account_header.dart';
-import '../services/auth_service.dart';
-import 'edit_profile_screen.dart';
-import 'login_screen.dart';
+import '../../core/core_theme.dart';
+import '../../core/widgets/account_header.dart';
+import '../../services/auth_service.dart';
+import '../shared/edit_profile_screen.dart';
+import '../auth/login_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
