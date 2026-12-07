@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../core/core_theme.dart';
 import '../core/widgets/tutor_card.dart';
+import '../services/auth_service.dart';
 import 'detalle_tutor_screen.dart';
+import 'register_screen.dart';
 import '../models/tutor_model.dart';
 import '../repositories/tutor_repository.dart';
 
@@ -15,9 +17,29 @@ class TutorCatalogScreen extends StatefulWidget {
 
 class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
   final TutorRepository _repository = TutorRepository();
+  final AuthService _auth = AuthService();
 
   String materiaSeleccionada = 'Todas';
   String textoBusqueda = '';
+  bool _cerrandoSesion = false;
+
+  Future<void> _cerrarSesion() async {
+    setState(() => _cerrandoSesion = true);
+    try {
+      await _auth.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+        (_) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AuthService.messageFor(error))));
+    } finally {
+      if (mounted) setState(() => _cerrandoSesion = false);
+    }
+  }
 
   List<Tutor> get tutorFiltradas {
     return _repository.obtenerTutor().where((tutor) {
@@ -67,8 +89,8 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Text(
+                  children: [
+                    const Text(
                       'TutorUP',
                       style: TextStyle(
                         color: Colors.white70,
@@ -76,10 +98,27 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white24,
-                      child: Icon(Icons.school, color: Colors.white, size: 20),
+                    IconButton(
+                      tooltip: 'Cerrar sesión',
+                      onPressed: _cerrandoSesion ? null : _cerrarSesion,
+                      icon: _cerrandoSesion
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.logout,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white24,
+                        fixedSize: const Size(36, 36),
+                      ),
                     ),
                   ],
                 ),

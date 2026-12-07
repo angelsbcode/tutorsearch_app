@@ -120,23 +120,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  void _crearCuenta() {
-    FocusScope.of(context).unfocus();
-
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Formulario válido para $_tipoUsuario. '
-          'El registro real aún requiere Firebase.',
-        ),
-      ),
-    );
-  }
-
   Future<void> _crearCuentaConFirebase() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -146,6 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         name: _nombreController.text,
         email: _correoController.text,
         password: _passwordController.text,
+        role: _tipoUsuario,
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -154,9 +138,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthService.messageFor(error))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AuthService.messageFor(error))));
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -361,7 +344,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               controller: _passwordController,
                               obscureText: _ocultarPassword,
                               textInputAction: TextInputAction.done,
-                              onFieldSubmitted: (_) => _crearCuenta(),
+                              onFieldSubmitted: (_) =>
+                                  _crearCuentaConFirebase(),
                               decoration: _decoracion(
                                 'Mínimo 8 caracteres',
                                 paddingCampo,
@@ -430,7 +414,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               width: double.infinity,
                               height: alturaBoton,
                               child: ElevatedButton(
-                                onPressed: _cargando ? null : _crearCuentaConFirebase,
+                                onPressed: _cargando
+                                    ? null
+                                    : _crearCuentaConFirebase,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primario,
                                   foregroundColor: Colors.white,
@@ -440,14 +426,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 ),
                                 child: _cargando
-                                    ? const CircularProgressIndicator(color: Colors.white)
+                                    ? const CircularProgressIndicator(
+                                        color: Colors.white,
+                                      )
                                     : const Text(
-                                  'Crear cuenta',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                        'Crear cuenta',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
                             ),
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/auth_service.dart';
 import 'catalog_screen.dart';
 
@@ -39,22 +40,6 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _iniciarSesion() {
-    FocusScope.of(context).unfocus();
-
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Datos válidos. El inicio de sesión real requiere Firebase.',
-        ),
-      ),
-    );
-  }
-
   Future<void> _iniciarSesionConFirebase() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -71,9 +56,8 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AuthService.messageFor(error))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AuthService.messageFor(error))));
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -242,7 +226,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: double.infinity,
                               height: 54,
                               child: ElevatedButton(
-                                onPressed: _cargando ? null : _iniciarSesionConFirebase,
+                                onPressed: _cargando
+                                    ? null
+                                    : _iniciarSesionConFirebase,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primario,
                                   foregroundColor: Colors.white,
@@ -252,14 +238,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 child: _cargando
-                                    ? const CircularProgressIndicator(color: Colors.white)
+                                    ? const CircularProgressIndicator(
+                                        color: Colors.white,
+                                      )
                                     : const Text(
-                                  'Iniciar sesión',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                                        'Iniciar sesión',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                               ),
                             ),
                             const SizedBox(height: 14),
