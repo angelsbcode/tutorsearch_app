@@ -61,7 +61,10 @@ class _StudentTutorOfferingsScreenState
           onChanged: (value) => setState(() => _query = value.trim()),
           decoration: InputDecoration(
             hintText: 'Nombre o materia',
-            prefixIcon: const Icon(Icons.search, color: AppColors.textoTerciario),
+            prefixIcon: const Icon(
+              Icons.search,
+              color: AppColors.textoTerciario,
+            ),
             filled: true,
             fillColor: AppColors.superficie,
             border: OutlineInputBorder(
@@ -94,34 +97,55 @@ class _StudentTutorOfferingsScreenState
               return const Center(child: CircularProgressIndicator());
             }
 
-            final query = _query.toLowerCase();
-            final currentUid = AuthService().currentUser?.uid;
-            final offerings = snapshot.data!.where((offering) {
-              return offering.tutorUid != currentUid &&
-                  (offering.subject.toLowerCase().contains(query) ||
-                      offering.tutorName.toLowerCase().contains(query));
-            }).toList();
-            if (offerings.isEmpty) {
-              return _CatalogMessage(
-                icon: Icons.search_off,
-                message: query.isEmpty
-                    ? 'Aún no hay materias publicadas.'
-                    : 'No encontramos tutorías que coincidan.',
-              );
-            }
-            return Column(
-              children: offerings
-                  .map(
-                    (offering) => _TutorOfferingCard(
-                      offering: offering,
-                      onRequest: () => _request(offering),
-                    ),
-                  )
-                  .toList(),
+            return StreamBuilder<List<TutorOffering>>(
+              stream: _service.watchDemoOfferings(),
+              builder: (context, demoSnapshot) {
+                if (demoSnapshot.hasError) {
+                  return _CatalogMessage(
+                    icon: Icons.cloud_off_outlined,
+                    message: AuthService.messageFor(demoSnapshot.error!),
+                  );
+                }
+                if (!demoSnapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return _buildOfferings([
+                  ...snapshot.data!,
+                  ...demoSnapshot.data!,
+                ]);
+              },
             );
           },
         ),
       ],
+    );
+  }
+
+  Widget _buildOfferings(List<TutorOffering> allOfferings) {
+    final query = _query.toLowerCase();
+    final currentUid = AuthService().currentUser?.uid;
+    final offerings = allOfferings.where((offering) {
+      return offering.tutorUid != currentUid &&
+          (offering.subject.toLowerCase().contains(query) ||
+              offering.tutorName.toLowerCase().contains(query));
+    }).toList();
+    if (offerings.isEmpty) {
+      return _CatalogMessage(
+        icon: Icons.search_off,
+        message: query.isEmpty
+            ? 'Aún no hay materias publicadas.'
+            : 'No encontramos tutorías que coincidan.',
+      );
+    }
+    return Column(
+      children: offerings
+          .map(
+            (offering) => _TutorOfferingCard(
+              offering: offering,
+              onRequest: () => _request(offering),
+            ),
+          )
+          .toList(),
     );
   }
 }
@@ -148,19 +172,24 @@ class _TutorOfferingCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   backgroundColor: AppColors.exito,
-                  child: Text(
-                    offering.tutorName
-                        .split(' ')
-                        .where((word) => word.isNotEmpty)
-                        .take(2)
-                        .map((word) => word[0])
-                        .join()
-                        .toUpperCase(),
-                    style: const TextStyle(
-                      color: AppColors.superficie,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  backgroundImage: offering.demoImageAsset == null
+                      ? null
+                      : AssetImage(offering.demoImageAsset!),
+                  child: offering.demoImageAsset == null
+                      ? Text(
+                          offering.tutorName
+                              .split(' ')
+                              .where((word) => word.isNotEmpty)
+                              .take(2)
+                              .map((word) => word[0])
+                              .join()
+                              .toUpperCase(),
+                          style: const TextStyle(
+                            color: AppColors.superficie,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 11),
                 Expanded(
@@ -178,6 +207,11 @@ class _TutorOfferingCard extends StatelessWidget {
                         offering.subject,
                         style: AppTextStyles.cuerpoSecundario,
                       ),
+                      if (offering.isDemo)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 4),
+                          child: _OfferingPill('Demostración'),
+                        ),
                     ],
                   ),
                 ),
@@ -187,7 +221,10 @@ class _TutorOfferingCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 offering.description,
-                style: const TextStyle(color: AppColors.textoMedio, height: 1.4),
+                style: const TextStyle(
+                  color: AppColors.textoMedio,
+                  height: 1.4,
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -196,7 +233,16 @@ class _TutorOfferingCard extends StatelessWidget {
               runSpacing: 7,
               children: [
                 _OfferingPill(offering.modality),
-                if (offering.availability.isEmpty)
+                if (offering.isDemo) ...[
+                  if (offering.demoDaysAvailable.isNotEmpty)
+                    _OfferingPill(
+                      'Días: ${offering.demoDaysAvailable.join(', ')}',
+                    ),
+                  if (offering.demoTimeRanges.isNotEmpty)
+                    _OfferingPill(
+                      'Horario: ${offering.demoTimeRanges.join(', ')}',
+                    ),
+                ] else if (offering.availability.isEmpty)
                   const _OfferingPill('Horario por confirmar')
                 else
                   ...offering.availability.map(
@@ -205,6 +251,11 @@ class _TutorOfferingCard extends StatelessWidget {
                       '${_formatMinute(window.startMinute)}–'
                       '${_formatMinute(window.endMinute)}',
                     ),
+                  ),
+                if (offering.demoRating != null)
+                  _OfferingPill(
+                    '${offering.demoRating!.toStringAsFixed(1)}'
+                    ' · ${offering.demoReviewCount ?? 0} reseñas',
                   ),
               ],
             ),
@@ -220,10 +271,13 @@ class _TutorOfferingCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                FilledButton(
-                  onPressed: onRequest,
-                  child: const Text('Solicitar tutoría'),
-                ),
+                if (offering.bookable)
+                  FilledButton(
+                    onPressed: onRequest,
+                    child: const Text('Solicitar tutoría'),
+                  )
+                else
+                  const _OfferingPill('No agendable'),
               ],
             ),
           ],

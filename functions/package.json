@@ -7,7 +7,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "grant-admin": "node scripts/grant-admin.mjs"
+    "grant-admin": "node scripts/grant-admin.mjs",
+    "seed-demo-tutors": "node scripts/seed-demo-tutors.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.15.30",

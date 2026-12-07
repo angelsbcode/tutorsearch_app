@@ -49,6 +49,13 @@ class TutorOffering {
     required this.availability,
     required this.timezoneOffsetMinutes,
     required this.active,
+    this.isDemo = false,
+    this.bookable = true,
+    this.demoRating,
+    this.demoReviewCount,
+    this.demoImageAsset,
+    this.demoDaysAvailable = const [],
+    this.demoTimeRanges = const [],
   });
 
   final String id;
@@ -61,6 +68,13 @@ class TutorOffering {
   final List<WeeklyAvailability> availability;
   final int timezoneOffsetMinutes;
   final bool active;
+  final bool isDemo;
+  final bool bookable;
+  final double? demoRating;
+  final int? demoReviewCount;
+  final String? demoImageAsset;
+  final List<String> demoDaysAvailable;
+  final List<String> demoTimeRanges;
 
   factory TutorOffering.fromMap(String id, Map<String, dynamic> data) {
     final schedule = data['availability'];
@@ -85,6 +99,19 @@ class TutorOffering {
       timezoneOffsetMinutes:
           (data['timezoneOffsetMinutes'] as num?)?.toInt() ?? 0,
       active: data['active'] as bool? ?? false,
+      isDemo: data['isDemo'] as bool? ?? false,
+      bookable: data['bookable'] as bool? ?? true,
+      demoRating: (data['rating'] as num?)?.toDouble(),
+      demoReviewCount: (data['reviews'] as num?)?.toInt(),
+      demoImageAsset: data['imageAsset'] as String?,
+      demoDaysAvailable: (data['daysAvailable'] as List?)
+              ?.whereType<String>()
+              .toList() ??
+          const [],
+      demoTimeRanges: (data['timeRanges'] as List?)
+              ?.whereType<String>()
+              .toList() ??
+          const [],
     );
   }
 

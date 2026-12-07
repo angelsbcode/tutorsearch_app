@@ -76,6 +76,11 @@ service cloud.firestore {
           .hasOnly(['status', 'reviewedAt', 'reviewedBy']);
     }
 
+    match /demoTutorOfferings/{offeringId} {
+      allow read: if signedIn() && resource.data.active == true;
+      allow create, update, delete: if false;
+    }
+
     match /tutorOfferings/{offeringId} {
       function validOffering() {
         return request.resource.data.keys().hasAll([

@@ -18,4 +18,34 @@ void main() {
       expect(monday.startTimesFor(DateTime(2026, 6, 2)), isEmpty);
     });
   });
+
+  group('TutorOffering', () {
+    test('keeps real offerings bookable by default', () {
+      final offering = TutorOffering.fromMap('real', {
+        'active': true,
+        'tutorName': 'Tutor',
+        'subject': 'Matemáticas',
+      });
+
+      expect(offering.isDemo, isFalse);
+      expect(offering.bookable, isTrue);
+    });
+
+    test('marks demonstration offerings as non-bookable', () {
+      final offering = TutorOffering.fromMap('demo', {
+        'active': true,
+        'bookable': false,
+        'isDemo': true,
+        'daysAvailable': ['Lun'],
+        'timeRanges': ['Tarde'],
+        'tutorName': 'Maria Teresa',
+        'subject': 'Cálculo Diferencial',
+      });
+
+      expect(offering.isDemo, isTrue);
+      expect(offering.bookable, isFalse);
+      expect(offering.demoDaysAvailable, ['Lun']);
+      expect(offering.demoTimeRanges, ['Tarde']);
+    });
+  });
 }

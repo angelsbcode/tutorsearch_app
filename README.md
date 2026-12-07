@@ -61,7 +61,24 @@ Firestore crea las colecciones al guardar el primer documento. La app usa
 publicadas, `tutoringRequests/{requestId}` para solicitudes y
 `userReports/{reportId}` para reportes administrativos. Las solicitudes se
 crean y actualizan únicamente mediante Cloud Functions; las reglas limitan las
-lecturas al alumno y tutor participantes.
+lecturas al alumno y tutor participantes. `demoTutorOfferings/{offeringId}`
+contiene perfiles de muestra sin cuenta, correo ni posibilidad de agendar; solo
+los usuarios autenticados pueden leerlos y las escrituras desde la app están
+bloqueadas.
+
+Para cargar o actualizar de forma idempotente los tres perfiles de muestra,
+autentícate con Google Application Default Credentials y ejecuta:
+
+```powershell
+gcloud auth application-default login
+npm --prefix functions run seed-demo-tutors -- --apply
+```
+
+El comando usa Firebase Admin SDK y apunta a `tutorsearchapp-b7d46` por defecto;
+`GCLOUD_PROJECT` permite seleccionar otro proyecto. No crea cuentas ni correos.
+Los perfiles aparecen en la búsqueda con la etiqueta **Demostración** y no se
+pueden agendar. Despliega primero las reglas de Firestore para permitir su
+lectura.
 
 ## Desplegar las reglas y funciones
 

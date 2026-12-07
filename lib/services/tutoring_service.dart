@@ -22,6 +22,9 @@ class TutoringService {
   CollectionReference<Map<String, dynamic>> get _offerings =>
       _firestore.collection('tutorOfferings');
 
+  CollectionReference<Map<String, dynamic>> get _demoOfferings =>
+      _firestore.collection('demoTutorOfferings');
+
   CollectionReference<Map<String, dynamic>> get _requests =>
       _firestore.collection('tutoringRequests');
 
@@ -35,6 +38,19 @@ class TutoringService {
       offerings.sort((a, b) => a.subject.compareTo(b.subject));
       return offerings;
     });
+  }
+
+  Stream<List<TutorOffering>> watchDemoOfferings() {
+    return _demoOfferings
+        .where('active', isEqualTo: true)
+        .snapshots()
+        .map((snapshot) {
+          final offerings = snapshot.docs
+              .map((doc) => TutorOffering.fromMap(doc.id, doc.data()))
+              .toList();
+          offerings.sort((a, b) => a.subject.compareTo(b.subject));
+          return offerings;
+        });
   }
 
   Stream<List<TutorOffering>> watchTutorOfferings(String tutorUid) {
