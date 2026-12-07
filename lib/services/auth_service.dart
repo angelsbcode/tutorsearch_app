@@ -13,6 +13,15 @@ class AuthService {
 
   Future<void> signOut() => _auth.signOut();
 
+  Future<String?> getCurrentRole() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+
+    final document = await _firestore.collection('user').doc(user.uid).get();
+    final role = document.data()?['rol'];
+    return role is String ? role : null;
+  }
+
   Future<UserCredential> signIn({
     required String email,
     required String password,
@@ -87,7 +96,7 @@ class AuthService {
     if (error is FirebaseException) {
       switch (error.code) {
         case 'permission-denied':
-          return 'Firebase rechazó guardar el perfil. Revisa las reglas de Cloud Firestore.';
+          return 'Firebase rechazó el acceso a Firestore. Revisa sus reglas.';
         case 'unavailable':
         case 'network-request-failed':
           return 'No hay conexión con Firebase. Revisa tu internet e inténtalo de nuevo.';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
-import 'catalog_screen.dart';
+import 'auth_home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String correoInicial;
@@ -51,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const TutorCatalogScreen()),
+        MaterialPageRoute(builder: (_) => const AuthenticatedHomeScreen()),
         (_) => false,
       );
     } catch (error) {

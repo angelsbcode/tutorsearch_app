@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'auth_home_screen.dart';
 import 'login_screen.dart';
-import 'catalog_screen.dart';
 import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -133,7 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const TutorCatalogScreen()),
+        MaterialPageRoute(builder: (_) => const AuthenticatedHomeScreen()),
         (_) => false,
       );
     } catch (error) {
