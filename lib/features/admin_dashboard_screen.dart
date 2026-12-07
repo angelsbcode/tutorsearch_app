@@ -3,6 +3,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../core/widgets/account_header.dart';
 import '../services/auth_service.dart';
 import 'edit_profile_screen.dart';
@@ -146,7 +147,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFB42318),
+              backgroundColor: AppColors.error,
             ),
             child: const Text('Eliminar definitivamente'),
           ),
@@ -236,7 +237,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         return DefaultTabController(
           length: 2,
           child: Scaffold(
-            backgroundColor: const Color(0xFFF5F7FB),
+            backgroundColor: AppColors.fondo,
             body: SafeArea(
               child: Column(
                 children: [
@@ -255,7 +256,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       child: Text(
                         'Administración',
                         style: TextStyle(
-                          color: Color(0xFF192236),
+                          color: AppColors.textoPrincipal,
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                         ),
@@ -354,12 +355,12 @@ class _AccountsTab extends StatelessWidget {
                   final photoUrl = data['fotoUrl'] as String?;
 
                   return Card(
-                    color: Colors.white,
+                    color: AppColors.superficie,
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: const Color(0xFFE5E9F8),
+                        backgroundColor: AppColors.primarioSuave,
                         child: photoUrl == null
-                            ? const Icon(Icons.person, color: Color(0xFF4659B8))
+                            ? const Icon(Icons.person, color: AppColors.primario)
                             : ClipOval(
                                 child: Image.network(
                                   photoUrl,
@@ -368,7 +369,7 @@ class _AccountsTab extends StatelessWidget {
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) => const Icon(
                                     Icons.person,
-                                    color: Color(0xFF4659B8),
+                                    color: AppColors.primario,
                                   ),
                                 ),
                               ),
@@ -467,7 +468,7 @@ class _ReportsTab extends StatelessWidget {
             final deleted = data['accountDeleted'] == true;
 
             return Card(
-              color: Colors.white,
+              color: AppColors.superficie,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -482,7 +483,7 @@ class _ReportsTab extends StatelessWidget {
                     ),
                     Text(
                       email,
-                      style: const TextStyle(color: Color(0xFF71829C)),
+                      style: AppTextStyles.cuerpoSecundario,
                     ),
                     const SizedBox(height: 7),
                     Text('Motivo: ${_reasonLabel(data['reason'] as String?)}'),
@@ -496,7 +497,7 @@ class _ReportsTab extends StatelessWidget {
                         padding: EdgeInsets.only(top: 6),
                         child: Text(
                           'La cuenta reportada fue eliminada.',
-                          style: TextStyle(color: Color(0xFFB42318)),
+                          style: TextStyle(color: AppColors.error),
                         ),
                       ),
                     const SizedBox(height: 8),
@@ -666,7 +667,7 @@ class _ReportReasonDialog extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Text(email, style: const TextStyle(color: Color(0xFF71829C))),
+          child: Text(email, style: AppTextStyles.cuerpoSecundario),
         ),
         SimpleDialogOption(
           onPressed: () => Navigator.pop(context, 'inactive'),

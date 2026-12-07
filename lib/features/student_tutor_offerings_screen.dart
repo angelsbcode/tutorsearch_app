@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../models/tutor_offering.dart';
 import '../services/auth_service.dart';
 import '../services/tutoring_service.dart';
@@ -22,7 +23,7 @@ class _StudentTutorOfferingsScreenState
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparente,
       builder: (context) => _TutoringRequestSheet(offering: offering),
     );
     if (requested == null || !mounted) return;
@@ -50,7 +51,7 @@ class _StudentTutorOfferingsScreenState
         const Text(
           'Buscar tutor',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 27,
             fontWeight: FontWeight.bold,
           ),
@@ -60,16 +61,16 @@ class _StudentTutorOfferingsScreenState
           onChanged: (value) => setState(() => _query = value.trim()),
           decoration: InputDecoration(
             hintText: 'Nombre o materia',
-            prefixIcon: const Icon(Icons.search, color: Color(0xFF8A9BB5)),
+            prefixIcon: const Icon(Icons.search, color: AppColors.textoTerciario),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.superficie,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFDCE4EF)),
+              borderSide: const BorderSide(color: AppColors.borde),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFDCE4EF)),
+              borderSide: const BorderSide(color: AppColors.borde),
             ),
           ),
         ),
@@ -77,7 +78,7 @@ class _StudentTutorOfferingsScreenState
         const Text(
           'Los horarios publicados corresponden a la hora local del tutor; '
           'al solicitar, verás las horas en tu zona.',
-          style: TextStyle(color: Color(0xFF71829C), fontSize: 12),
+          style: TextStyle(color: AppColors.textoSecundario, fontSize: 12),
         ),
         const SizedBox(height: 18),
         StreamBuilder<List<TutorOffering>>(
@@ -135,7 +136,7 @@ class _TutorOfferingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
@@ -146,7 +147,7 @@ class _TutorOfferingCard extends StatelessWidget {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: const Color(0xFF18836D),
+                  backgroundColor: AppColors.exito,
                   child: Text(
                     offering.tutorName
                         .split(' ')
@@ -156,7 +157,7 @@ class _TutorOfferingCard extends StatelessWidget {
                         .join()
                         .toUpperCase(),
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.superficie,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -169,13 +170,13 @@ class _TutorOfferingCard extends StatelessWidget {
                       Text(
                         offering.tutorName,
                         style: const TextStyle(
-                          color: Color(0xFF192236),
+                          color: AppColors.textoPrincipal,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         offering.subject,
-                        style: const TextStyle(color: Color(0xFF71829C)),
+                        style: AppTextStyles.cuerpoSecundario,
                       ),
                     ],
                   ),
@@ -186,7 +187,7 @@ class _TutorOfferingCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 offering.description,
-                style: const TextStyle(color: Color(0xFF52657F), height: 1.4),
+                style: const TextStyle(color: AppColors.textoMedio, height: 1.4),
               ),
             ],
             const SizedBox(height: 12),
@@ -214,7 +215,7 @@ class _TutorOfferingCard extends StatelessWidget {
                   child: Text(
                     '\$${offering.hourlyPrice.toStringAsFixed(2)} / hora',
                     style: const TextStyle(
-                      color: Color(0xFF29364A),
+                      color: AppColors.textoPrincipal,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -289,7 +290,7 @@ class _TutoringRequestSheetState extends State<_TutoringRequestSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.superficie,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -299,7 +300,7 @@ class _TutoringRequestSheetState extends State<_TutoringRequestSheet> {
           Text(
             'Solicitar ${widget.offering.subject}',
             style: const TextStyle(
-              color: Color(0xFF192236),
+              color: AppColors.textoPrincipal,
               fontSize: 21,
               fontWeight: FontWeight.bold,
             ),
@@ -308,7 +309,7 @@ class _TutoringRequestSheetState extends State<_TutoringRequestSheet> {
           Text(
             '${widget.offering.tutorName} · '
             '\$${widget.offering.hourlyPrice.toStringAsFixed(2)} por hora',
-            style: const TextStyle(color: Color(0xFF71829C)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -364,12 +365,12 @@ class _OfferingPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF1FF),
+        color: AppColors.primarioSuave,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Text(
         text,
-        style: const TextStyle(color: Color(0xFF4055C3), fontSize: 11),
+        style: const TextStyle(color: AppColors.primario, fontSize: 11),
       ),
     );
   }
@@ -387,12 +388,12 @@ class _CatalogMessage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 38),
       child: Column(
         children: [
-          Icon(icon, size: 44, color: const Color(0xFF94A3B8)),
+          Icon(icon, size: 44, color: AppColors.textoDeshabilitado),
           const SizedBox(height: 10),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
         ],
       ),

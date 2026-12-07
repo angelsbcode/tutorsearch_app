@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../services/auth_service.dart';
 import 'auth_home_screen.dart';
 import 'register_screen.dart';
@@ -21,12 +22,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _ocultarPassword = true;
   bool _cargando = false;
   final AuthService _auth = AuthService();
-
-  static const Color primario = Color(0xFF4659B8);
-  static const Color borde = Color(0xFF74446B);
-  static const Color fondo = Color(0xFFF8F9FC);
-  static const Color texto = Color(0xFF202733);
-  static const Color secundario = Color(0xFF707986);
 
   @override
   void initState() {
@@ -68,24 +63,24 @@ class _LoginScreenState extends State<LoginScreen> {
     return InputDecoration(
       hintText: textoSugerido,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.superficie,
       suffixIcon: sufijo,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: borde),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.borde),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primario, width: 2),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.primario, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: const BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+        borderSide: const BorderSide(color: AppColors.error, width: 2),
       ),
       errorMaxLines: 2,
     );
@@ -95,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Text(
       titulo,
       style: const TextStyle(
-        color: texto,
+        color: AppColors.textoPrincipal,
         fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
@@ -105,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: fondo,
+      backgroundColor: AppColors.fondo,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -138,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                               icon: const Icon(
                                 Icons.person_add_alt_1_outlined,
-                                color: texto,
+                                color: AppColors.textoPrincipal,
                               ),
                             ),
                             const SizedBox(height: 20),
@@ -146,28 +141,30 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: primario,
+                                color: AppColors.primario,
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: const Icon(
                                 Icons.school_outlined,
-                                color: Colors.white,
+                                color: AppColors.superficie,
                                 size: 27,
                               ),
                             ),
                             const SizedBox(height: 28),
-                            const Text(
+                            Text(
                               'Bienvenido de nuevo',
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: texto,
+                                color: AppColors.textoPrincipal,
                               ),
                             ),
                             const SizedBox(height: 8),
-                            const Text(
+                            Text(
                               'Inicia sesión para continuar en TutorUP.',
-                              style: TextStyle(fontSize: 15, color: secundario),
+                              style: AppTextStyles.cuerpoSecundario.copyWith(
+                                fontSize: 15,
+                              ),
                             ),
                             const SizedBox(height: 32),
                             _etiqueta('Correo institucional'),
@@ -212,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     _ocultarPassword
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: borde,
+                                    color: AppColors.borde,
                                   ),
                                 ),
                               ),
@@ -238,8 +235,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? null
                                     : _iniciarSesionConFirebase,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: primario,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.primario,
+                                  foregroundColor: AppColors.superficie,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -247,7 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 child: _cargando
                                     ? const CircularProgressIndicator(
-                                        color: Colors.white,
+                                        color: AppColors.superficie,
                                       )
                                     : const Text(
                                         'Iniciar sesión',
@@ -265,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 const Flexible(
                                   child: Text(
                                     '¿No tienes cuenta?',
-                                    style: TextStyle(color: secundario),
+                                    style: AppTextStyles.cuerpoSecundario,
                                   ),
                                 ),
                                 TextButton(
@@ -278,7 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     'Regístrate',
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      color: primario,
+                                      color: AppColors.primario,
                                     ),
                                   ),
                                 ),

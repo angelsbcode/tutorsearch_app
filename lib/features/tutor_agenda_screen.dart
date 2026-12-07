@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../models/tutoring_request.dart';
 import '../services/auth_service.dart';
 import '../services/tutoring_service.dart';
@@ -170,7 +171,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
             const Text(
               'Mi agenda',
               style: TextStyle(
-                color: Color(0xFF192236),
+                color: AppColors.textoPrincipal,
                 fontSize: 27,
                 fontWeight: FontWeight.bold,
               ),
@@ -178,7 +179,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
             const SizedBox(height: 7),
             const Text(
               'Revisa las solicitudes de tus alumnos y organiza tus tutorías.',
-              style: TextStyle(color: Color(0xFF71829C)),
+              style: AppTextStyles.cuerpoSecundario,
             ),
             const SizedBox(height: 12),
             Row(
@@ -193,7 +194,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
                     '${_months[weekEnd.month - 1]}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Color(0xFF29364A),
+                      color: AppColors.textoPrincipal,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -221,8 +222,8 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
                         height: 60,
                         decoration: BoxDecoration(
                           color: selected
-                              ? const Color(0xFF4054B2)
-                              : Colors.white,
+                              ? AppColors.primario
+                              : AppColors.superficie,
                           borderRadius: BorderRadius.circular(15),
                         ),
                         child: Column(
@@ -232,8 +233,10 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
                               _weekdays[index],
                               style: TextStyle(
                                 color: selected
-                                    ? Colors.white70
-                                    : const Color(0xFF8A9BB5),
+                                    ? AppColors.primarioClaro.withValues(
+                                        alpha: 0.7,
+                                      )
+                                    : AppColors.textoTerciario,
                                 fontSize: 10,
                               ),
                             ),
@@ -241,8 +244,8 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
                               '${date.day}',
                               style: TextStyle(
                                 color: selected
-                                    ? Colors.white
-                                    : const Color(0xFF29364A),
+                                    ? AppColors.superficie
+                                    : AppColors.textoPrincipal,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -252,8 +255,8 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
                                 height: 4,
                                 decoration: BoxDecoration(
                                   color: selected
-                                      ? Colors.white
-                                      : const Color(0xFF4054B2),
+                                      ? AppColors.superficie
+                                      : AppColors.primario,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -269,7 +272,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
             Text(
               'Solicitudes y tutorías · ${_formatDate(_selectedDate)}',
               style: const TextStyle(
-                color: Color(0xFF192236),
+                color: AppColors.textoPrincipal,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -324,7 +327,7 @@ class _TutorRequestCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
@@ -338,7 +341,7 @@ class _TutorRequestCard extends StatelessWidget {
                   child: Text(
                     request.subject,
                     style: const TextStyle(
-                      color: Color(0xFF192236),
+                      color: AppColors.textoPrincipal,
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
@@ -351,27 +354,30 @@ class _TutorRequestCard extends StatelessWidget {
             Text(
               'Alumno: ${request.studentName}',
               style: const TextStyle(
-                color: Color(0xFF29364A),
+                color: AppColors.textoPrincipal,
                 fontWeight: FontWeight.w600,
               ),
             ),
             if (request.studentEmail.isNotEmpty)
               Text(
                 request.studentEmail,
-                style: const TextStyle(color: Color(0xFF71829C), fontSize: 12),
+                style: const TextStyle(
+                  color: AppColors.textoSecundario,
+                  fontSize: 12,
+                ),
               ),
             const SizedBox(height: 7),
             Text(
               '${_formatDateTime(request.startsAt)} · ${request.modality} · '
               '\$${request.hourlyPrice.toStringAsFixed(2)}',
-              style: const TextStyle(color: Color(0xFF52657F)),
+              style: AppTextStyles.cuerpoMedio,
             ),
             if (waitingForStudent && request.proposedStartsAt != null) ...[
               const SizedBox(height: 8),
               Text(
                 'Esperando respuesta al horario propuesto: '
                 '${_formatDateTime(request.proposedStartsAt!)}',
-                style: const TextStyle(color: Color(0xFF4054B2)),
+                style: const TextStyle(color: AppColors.primario),
               ),
             ],
             if (pending) ...[
@@ -410,7 +416,7 @@ class _TutorRequestCard extends StatelessWidget {
                     icon: const Icon(Icons.event_busy_outlined),
                     label: const Text('Cancelar'),
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFB54747),
+                      foregroundColor: AppColors.error,
                     ),
                   ),
                 ],
@@ -422,9 +428,7 @@ class _TutorRequestCard extends StatelessWidget {
                 onPressed: working ? null : onCancel,
                 icon: const Icon(Icons.event_busy_outlined),
                 label: const Text('Cancelar tutoría'),
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFB54747),
-                ),
+                style: TextButton.styleFrom(foregroundColor: AppColors.error),
               ),
             ],
             if (working) const LinearProgressIndicator(),
@@ -436,7 +440,10 @@ class _TutorRequestCard extends StatelessWidget {
                     : request.status == 'cancelled_by_tutor'
                     ? 'Cancelada por el tutor.'
                     : 'El alumno canceló esta tutoría.',
-                style: const TextStyle(color: Color(0xFF71829C), fontSize: 12),
+                style: const TextStyle(
+                  color: AppColors.textoSecundario,
+                  fontSize: 12,
+                ),
               ),
             ],
           ],
@@ -454,35 +461,27 @@ class _TutorStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color, background) = switch (status) {
-      'confirmed' => (
-        'Confirmada',
-        const Color(0xFF118568),
-        const Color(0xFFE2F7F1),
-      ),
-      'rejected' => (
-        'Rechazada',
-        const Color(0xFFB54747),
-        const Color(0xFFFFE7E7),
-      ),
+      'confirmed' => ('Confirmada', AppColors.exito, AppColors.exitoSuave),
+      'rejected' => ('Rechazada', AppColors.error, AppColors.errorSuave),
       'cancelled_by_tutor' => (
         'Cancelada',
-        const Color(0xFFB54747),
-        const Color(0xFFFFE7E7),
+        AppColors.error,
+        AppColors.errorSuave,
       ),
       'cancelled_by_student' => (
         'Cancelada por alumno',
-        const Color(0xFF71829C),
-        const Color(0xFFE9EEF5),
+        AppColors.textoSecundario,
+        AppColors.superficieSuave,
       ),
       'reschedule_pending' => (
         'Esperando alumno',
-        const Color(0xFF4054B2),
-        const Color(0xFFE9EDFF),
+        AppColors.primario,
+        AppColors.primarioSuave,
       ),
       _ => (
         'Nueva solicitud',
-        const Color(0xFFAD6C00),
-        const Color(0xFFFFF2D8),
+        AppColors.advertencia,
+        AppColors.advertenciaSuave,
       ),
     };
     return Container(
@@ -540,12 +539,12 @@ class _AgendaMessage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 12),
       child: Column(
         children: [
-          Icon(icon, size: 42, color: const Color(0xFF94A3B8)),
+          Icon(icon, size: 42, color: AppColors.textoDeshabilitado),
           const SizedBox(height: 9),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
         ],
       ),

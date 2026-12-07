@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../core/core_theme.dart';
 import '../services/auth_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -90,10 +91,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final photoUrl = _auth.currentUser?.photoURL;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: AppColors.fondo,
       appBar: AppBar(
         title: const Text('Editar perfil'),
-        backgroundColor: const Color(0xFFF5F7FB),
+        backgroundColor: AppColors.fondo,
       ),
       body: SafeArea(
         child: Center(
@@ -110,7 +111,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       children: [
                         CircleAvatar(
                           radius: 54,
-                          backgroundColor: const Color(0xFFE2E8F0),
+                          backgroundColor: AppColors.bordeSuave,
                           child: _imageBytes != null
                               ? ClipOval(
                                   child: Image.memory(
@@ -121,7 +122,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     errorBuilder: (_, _, _) => const Icon(
                                       Icons.person,
                                       size: 52,
-                                      color: Color(0xFF64748B),
+                                      color: AppColors.textoSecundario,
                                     ),
                                   ),
                                 )
@@ -135,25 +136,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     errorBuilder: (_, _, _) => const Icon(
                                       Icons.person,
                                       size: 52,
-                                      color: Color(0xFF64748B),
+                                      color: AppColors.textoSecundario,
                                     ),
                                   ),
                                 )
                               : const Icon(
                                   Icons.person,
                                   size: 52,
-                                  color: Color(0xFF64748B),
+                                  color: AppColors.textoSecundario,
                                 ),
                         ),
                         Material(
-                          color: const Color(0xFF4659B8),
+                          color: AppColors.primario,
                           shape: const CircleBorder(),
                           child: IconButton(
                             tooltip: 'Elegir foto',
                             onPressed: _saving ? null : _selectImage,
                             icon: const Icon(
                               Icons.camera_alt_outlined,
-                              color: Colors.white,
+                              color: AppColors.superficie,
                               size: 20,
                             ),
                           ),
@@ -169,7 +170,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelText: 'Nombre completo',
                       border: OutlineInputBorder(),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.superficie,
                     ),
                     validator: (value) {
                       if (value == null || value.trim().length < 2) {
@@ -187,7 +188,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       labelText: 'Correo electrónico',
                       border: OutlineInputBorder(),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.superficie,
                     ),
                     child: Text(_auth.currentUser?.email ?? ''),
                   ),
@@ -196,7 +197,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     onPressed: _saving ? null : _save,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      backgroundColor: const Color(0xFF4659B8),
+                      backgroundColor: AppColors.primario,
                     ),
                     child: _saving
                         ? const SizedBox(
@@ -204,7 +205,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppColors.superficie,
                             ),
                           )
                         : const Text('Guardar cambios'),

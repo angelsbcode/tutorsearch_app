@@ -48,7 +48,7 @@ class TutorDetailsScreen extends StatelessWidget {
                     errorBuilder: (context, error, stackTrace) => Container(
                       height: 280,
                       width: 280,
-                      color: Colors.grey.shade200,
+                      color: AppColors.bordeSuave,
                       child: const Icon(
                         Icons.person,
                         size: 80,
@@ -77,11 +77,11 @@ class TutorDetailsScreen extends StatelessWidget {
                   vertical: 16,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.superficie,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
+                      color: AppColors.sombra,
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -126,7 +126,7 @@ class TutorDetailsScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.superficie,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(

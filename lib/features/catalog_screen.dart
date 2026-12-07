@@ -98,23 +98,26 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                 AccountHeader(
                   signingOut: _cerrandoSesion,
                   onSignOut: _cerrarSesion,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppColors.superficie,
                   onEditProfile: _editarPerfil,
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Catálogo de Tutores',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.superficie,
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Encuentra el apoyo académico que necesitas',
-                  style: TextStyle(color: Colors.white70, fontSize: 13),
+                  style: TextStyle(
+                    color: AppColors.primarioClaro.withValues(alpha: 0.7),
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -139,7 +142,7 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                         color: AppColors.primario,
                       ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: AppColors.superficie,
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 14,
                         horizontal: 16,
@@ -188,7 +191,7 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                         label: Text(materia),
                         selected: isSelected,
                         selectedColor: AppColors.primario,
-                        backgroundColor: Colors.white,
+                        backgroundColor: AppColors.superficie,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -199,13 +202,13 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                           side: BorderSide(
                             color: isSelected
                                 ? AppColors.primario
-                                : Colors.grey.shade300,
+                                : AppColors.borde,
                             width: isSelected ? 1.5 : 1,
                           ),
                         ),
                         labelStyle: TextStyle(
                           color: isSelected
-                              ? Colors.white
+                              ? AppColors.superficie
                               : AppColors.textoPrincipal,
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -247,7 +250,7 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
                                 Text(
                                   'Intenta buscar con otro término o categoría.',
                                   style: TextStyle(
-                                    color: Colors.grey,
+                                    color: AppColors.textoTerciario,
                                     fontSize: 13,
                                   ),
                                 ),

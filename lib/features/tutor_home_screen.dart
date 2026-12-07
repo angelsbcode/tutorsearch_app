@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../core/widgets/account_header.dart';
 import '../models/tutor_model.dart';
 import '../repositories/tutor_repository.dart';
@@ -32,7 +33,7 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
     final filters = await showModalBottomSheet<TutorFilters>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparente,
       builder: (context) => TutorFiltersSheet(initialFilters: _filters),
     );
     if (filters != null && mounted) {
@@ -61,7 +62,7 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: AppColors.fondo,
       body: SafeArea(
         child: Column(
           children: [
@@ -212,7 +213,7 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
           MediaQuery.viewInsetsOf(context).bottom + 20,
         ),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.superficie,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SingleChildScrollView(
@@ -225,7 +226,7 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD4D9E1),
+                    color: AppColors.borde,
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -237,7 +238,7 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
                     child: Text(
                       'Filtros',
                       style: TextStyle(
-                        color: Color(0xFF202939),
+                        color: AppColors.textoPrincipal,
                         fontSize: 21,
                         fontWeight: FontWeight.bold,
                       ),
@@ -288,16 +289,16 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
                         _daysSelected.remove(day);
                       }
                     }),
-                    selectedColor: const Color(0xFF4659B8),
-                    backgroundColor: Colors.white,
+                    selectedColor: AppColors.primario,
+                    backgroundColor: AppColors.superficie,
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : const Color(0xFF394860),
+                      color: selected
+                          ? AppColors.superficie
+                          : AppColors.textoMedio,
                       fontWeight: FontWeight.w600,
                     ),
                     side: BorderSide(
-                      color: selected
-                          ? const Color(0xFF4659B8)
-                          : const Color(0xFFDCE4EF),
+                      color: selected ? AppColors.primario : AppColors.borde,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -341,10 +342,10 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(50),
                         side: const BorderSide(
-                          color: Color(0xFF4659B8),
+                          color: AppColors.primario,
                           width: 1.5,
                         ),
-                        foregroundColor: const Color(0xFF4659B8),
+                        foregroundColor: AppColors.primario,
                       ),
                       child: const Text('Limpiar'),
                     ),
@@ -356,7 +357,7 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
                       onPressed: () => Navigator.pop(context, _value),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(50),
-                        backgroundColor: const Color(0xFF4659B8),
+                        backgroundColor: AppColors.primario,
                       ),
                       child: Text('Aplicar ($_resultCount resultados)'),
                     ),
@@ -386,10 +387,10 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
       child: Container(
         height: 68,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFEEF1FF) : Colors.white,
+          color: selected ? AppColors.primarioSuave : AppColors.superficie,
           borderRadius: BorderRadius.circular(15),
           border: Border.all(
-            color: selected ? const Color(0xFF4659B8) : const Color(0xFFDCE4EF),
+            color: selected ? AppColors.primario : AppColors.borde,
             width: selected ? 1.7 : 1,
           ),
         ),
@@ -399,9 +400,7 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
             Text(
               schedule,
               style: TextStyle(
-                color: selected
-                    ? const Color(0xFF4659B8)
-                    : const Color(0xFF394860),
+                color: selected ? AppColors.primario : AppColors.textoMedio,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -409,7 +408,10 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
             const SizedBox(height: 3),
             Text(
               hours,
-              style: const TextStyle(color: Color(0xFF71829C), fontSize: 9),
+              style: const TextStyle(
+                color: AppColors.textoSecundario,
+                fontSize: 9,
+              ),
             ),
           ],
         ),
@@ -425,11 +427,9 @@ class _TutorFiltersSheetState extends State<TutorFiltersSheet> {
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
-        foregroundColor: selected
-            ? const Color(0xFF4659B8)
-            : const Color(0xFF394860),
+        foregroundColor: selected ? AppColors.primario : AppColors.textoMedio,
         side: BorderSide(
-          color: selected ? const Color(0xFF4659B8) : const Color(0xFFDCE4EF),
+          color: selected ? AppColors.primario : AppColors.borde,
           width: selected ? 1.6 : 1,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -465,7 +465,7 @@ class _TutorRecommendations extends StatelessWidget {
               const Text(
                 'Tutores para ti',
                 style: TextStyle(
-                  color: Color(0xFF192236),
+                  color: AppColors.textoPrincipal,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
@@ -475,7 +475,10 @@ class _TutorRecommendations extends StatelessWidget {
               const SizedBox(height: 24),
               const Text(
                 'Perfiles con mejor calificación',
-                style: TextStyle(color: Color(0xFF71829C), fontSize: 12),
+                style: TextStyle(
+                  color: AppColors.textoSecundario,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 12),
               if (tutors.isEmpty)
@@ -484,7 +487,7 @@ class _TutorRecommendations extends StatelessWidget {
                   child: Text(
                     'No hay tutores que coincidan. Prueba cambiando los filtros.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF71829C)),
+                    style: AppTextStyles.cuerpoSecundario,
                   ),
                 )
               else
@@ -493,7 +496,7 @@ class _TutorRecommendations extends StatelessWidget {
           ),
         ),
         Container(
-          color: Colors.white,
+          color: AppColors.superficie,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: SizedBox(
             width: double.infinity,
@@ -501,8 +504,8 @@ class _TutorRecommendations extends StatelessWidget {
             child: OutlinedButton(
               onPressed: onBrowseAll,
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF4659B8),
-                side: const BorderSide(color: Color(0xFF4659B8)),
+                foregroundColor: AppColors.primario,
+                side: const BorderSide(color: AppColors.primario),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -540,11 +543,11 @@ class _SearchSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.superficie,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0C203050),
+            color: AppColors.sombra,
             blurRadius: 16,
             offset: Offset(0, 5),
           ),
@@ -558,13 +561,16 @@ class _SearchSummary extends StatelessWidget {
               children: [
                 const Text(
                   'Buscas ayuda en',
-                  style: TextStyle(color: Color(0xFF8A9BB5), fontSize: 12),
+                  style: TextStyle(
+                    color: AppColors.textoTerciario,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subject,
                   style: const TextStyle(
-                    color: Color(0xFF192236),
+                    color: AppColors.textoPrincipal,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -572,7 +578,7 @@ class _SearchSummary extends StatelessWidget {
                 Text(
                   '$days$schedule',
                   style: const TextStyle(
-                    color: Color(0xFF71829C),
+                    color: AppColors.textoSecundario,
                     fontSize: 12,
                   ),
                 ),
@@ -582,8 +588,8 @@ class _SearchSummary extends StatelessWidget {
           OutlinedButton(
             onPressed: onEdit,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF4659B8),
-              side: const BorderSide(color: Color(0xFF4659B8)),
+              foregroundColor: AppColors.primario,
+              side: const BorderSide(color: AppColors.primario),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -614,9 +620,9 @@ class _RecommendationCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 13),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
-      shadowColor: const Color(0x12203350),
+      shadowColor: AppColors.sombra,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -626,11 +632,11 @@ class _RecommendationCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: const Color(0xFF4054B2),
+                  backgroundColor: AppColors.primario,
                   child: Text(
                     initials,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.superficie,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -643,7 +649,7 @@ class _RecommendationCard extends StatelessWidget {
                       Text(
                         tutor.nombre,
                         style: const TextStyle(
-                          color: Color(0xFF192236),
+                          color: AppColors.textoPrincipal,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
@@ -652,7 +658,7 @@ class _RecommendationCard extends StatelessWidget {
                         '${tutor.calificacion.toStringAsFixed(1)}'
                         ' · ${tutor.modalidad}',
                         style: const TextStyle(
-                          color: Color(0xFF8A9BB5),
+                          color: AppColors.textoTerciario,
                           fontSize: 12,
                         ),
                       ),
@@ -665,13 +671,13 @@ class _RecommendationCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2F7F1),
+                    color: AppColors.exitoSuave,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: Text(
                     '${tutor.calificacion.toStringAsFixed(1)} ★',
                     style: const TextStyle(
-                      color: Color(0xFF087D66),
+                      color: AppColors.exito,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -685,8 +691,8 @@ class _RecommendationCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ratingProgress,
                 minHeight: 6,
-                backgroundColor: const Color(0xFFE5E9EE),
-                color: const Color(0xFF19C99A),
+                backgroundColor: AppColors.bordeSuave,
+                color: AppColors.exito,
               ),
             ),
             const SizedBox(height: 13),
@@ -694,7 +700,10 @@ class _RecommendationCard extends StatelessWidget {
               children: [
                 const Text(
                   'Disponible',
-                  style: TextStyle(color: Color(0xFF8A9BB5), fontSize: 11),
+                  style: TextStyle(
+                    color: AppColors.textoTerciario,
+                    fontSize: 11,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -710,7 +719,7 @@ class _RecommendationCard extends StatelessWidget {
                       Text(
                         tutor.costoTexto,
                         style: const TextStyle(
-                          color: Color(0xFF71829C),
+                          color: AppColors.textoSecundario,
                           fontSize: 11,
                         ),
                       ),
@@ -736,13 +745,13 @@ class _MatchPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFE4F6F1),
+        color: AppColors.exitoSuave,
         borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
         label,
         style: const TextStyle(
-          color: Color(0xFF087D66),
+          color: AppColors.exito,
           fontWeight: FontWeight.w600,
           fontSize: 10,
         ),
@@ -761,7 +770,7 @@ class _FilterSectionTitle extends StatelessWidget {
     return Text(
       title,
       style: const TextStyle(
-        color: Color(0xFF202939),
+        color: AppColors.textoPrincipal,
         fontWeight: FontWeight.w700,
         fontSize: 14,
       ),
@@ -896,7 +905,7 @@ class _TutorAgendaState extends State<_TutorAgenda> {
         const Text(
           'Mi agenda',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 27,
             fontWeight: FontWeight.bold,
           ),
@@ -914,7 +923,7 @@ class _TutorAgendaState extends State<_TutorAgenda> {
                 '${_months[weekEnd.month - 1]}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFF29364A),
+                  color: AppColors.textoPrincipal,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -942,11 +951,13 @@ class _TutorAgendaState extends State<_TutorAgenda> {
                   child: Container(
                     height: 61,
                     decoration: BoxDecoration(
-                      color: selected ? const Color(0xFF4054B2) : Colors.white,
+                      color: selected
+                          ? AppColors.primario
+                          : AppColors.superficie,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x0A14213D),
+                          color: AppColors.sombra,
                           blurRadius: 8,
                           offset: Offset(0, 3),
                         ),
@@ -959,8 +970,8 @@ class _TutorAgendaState extends State<_TutorAgenda> {
                           _weekdays[index],
                           style: TextStyle(
                             color: selected
-                                ? Colors.white70
-                                : const Color(0xFF8A9BB5),
+                                ? AppColors.primarioClaro.withValues(alpha: 0.7)
+                                : AppColors.textoTerciario,
                             fontSize: 10,
                           ),
                         ),
@@ -968,8 +979,8 @@ class _TutorAgendaState extends State<_TutorAgenda> {
                           '${date.day}',
                           style: TextStyle(
                             color: selected
-                                ? Colors.white
-                                : const Color(0xFF29364A),
+                                ? AppColors.superficie
+                                : AppColors.textoPrincipal,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
                           ),
@@ -980,8 +991,8 @@ class _TutorAgendaState extends State<_TutorAgenda> {
                             height: 4,
                             decoration: BoxDecoration(
                               color: selected
-                                  ? Colors.white
-                                  : const Color(0xFF4054B2),
+                                  ? AppColors.superficie
+                                  : AppColors.primario,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -997,7 +1008,7 @@ class _TutorAgendaState extends State<_TutorAgenda> {
         const Text(
           'Próximas sesiones',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -1007,13 +1018,13 @@ class _TutorAgendaState extends State<_TutorAgenda> {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.superficie,
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Text(
               'No tienes sesiones para este día.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF71829C)),
+              style: AppTextStyles.cuerpoSecundario,
             ),
           )
         else
@@ -1063,21 +1074,21 @@ class _AgendaSessionCard extends StatelessWidget {
     final isCancelled = session.status == 'Cancelada';
     final isPending = session.status == 'Pendiente';
     final statusColor = isCancelled
-        ? const Color(0xFFCC4A4A)
+        ? AppColors.error
         : isPending
-        ? const Color(0xFFAD6C00)
-        : const Color(0xFF118568);
+        ? AppColors.advertencia
+        : AppColors.exito;
     final statusBackground = isCancelled
-        ? const Color(0xFFFFE7E7)
+        ? AppColors.errorSuave
         : isPending
-        ? const Color(0xFFFFF2D8)
-        : const Color(0xFFE2F7F1);
+        ? AppColors.advertenciaSuave
+        : AppColors.exitoSuave;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 1,
-      shadowColor: const Color(0x0D203050),
-      color: Colors.white,
+      shadowColor: AppColors.sombra,
+      color: AppColors.superficie,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
       child: Padding(
         padding: const EdgeInsets.all(15),
@@ -1090,7 +1101,7 @@ class _AgendaSessionCard extends StatelessWidget {
                   width: 47,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE9EDFF),
+                    color: AppColors.primarioSuave,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Column(
@@ -1099,14 +1110,14 @@ class _AgendaSessionCard extends StatelessWidget {
                       Text(
                         _weekdayShort(session.date.weekday),
                         style: const TextStyle(
-                          color: Color(0xFF4659B8),
+                          color: AppColors.primario,
                           fontSize: 10,
                         ),
                       ),
                       Text(
                         '${session.date.day}',
                         style: const TextStyle(
-                          color: Color(0xFF293C9B),
+                          color: AppColors.primarioOscuro,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -1122,7 +1133,7 @@ class _AgendaSessionCard extends StatelessWidget {
                       Text(
                         session.subject,
                         style: const TextStyle(
-                          color: Color(0xFF192236),
+                          color: AppColors.textoPrincipal,
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                         ),
@@ -1131,7 +1142,7 @@ class _AgendaSessionCard extends StatelessWidget {
                       Text(
                         '${session.student} · ${session.time} · ${session.modality}',
                         style: const TextStyle(
-                          color: Color(0xFF71829C),
+                          color: AppColors.textoSecundario,
                           fontSize: 11,
                         ),
                       ),
@@ -1176,8 +1187,8 @@ class _AgendaSessionCard extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: onCancel,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFCC4A4A),
-                        side: const BorderSide(color: Color(0xFFE6EAF0)),
+                        foregroundColor: AppColors.error,
+                        side: const BorderSide(color: AppColors.bordeSuave),
                       ),
                       child: const Text(
                         'Cancelar',
@@ -1214,7 +1225,7 @@ class _TutorProfile extends StatelessWidget {
         const Text(
           'Perfil',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
@@ -1222,13 +1233,16 @@ class _TutorProfile extends StatelessWidget {
         const SizedBox(height: 24),
         CircleAvatar(
           radius: 34,
-          backgroundColor: const Color(0xFF4659B8),
+          backgroundColor: AppColors.primario,
           child: user?.photoURL == null
               ? Text(
                   (user?.displayName?.isNotEmpty ?? false)
                       ? user!.displayName![0].toUpperCase()
                       : 'U',
-                  style: const TextStyle(color: Colors.white, fontSize: 24),
+                  style: const TextStyle(
+                    color: AppColors.superficie,
+                    fontSize: 24,
+                  ),
                 )
               : ClipOval(
                   child: Image.network(
@@ -1236,8 +1250,11 @@ class _TutorProfile extends StatelessWidget {
                     width: 68,
                     height: 68,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) =>
-                        const Icon(Icons.person, size: 38, color: Colors.white),
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.person,
+                      size: 38,
+                      color: AppColors.superficie,
+                    ),
                   ),
                 ),
         ),
@@ -1252,7 +1269,7 @@ class _TutorProfile extends StatelessWidget {
         Text(
           user?.email ?? '',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFF71829C)),
+          style: AppTextStyles.cuerpoSecundario,
         ),
         const SizedBox(height: 28),
         OutlinedButton.icon(

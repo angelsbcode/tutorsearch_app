@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import 'auth_home_screen.dart';
 import 'login_screen.dart';
+import 'onboarding_screen.dart';
 import '../services/auth_service.dart';
+import '../services/onboarding_preferences.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,15 +23,33 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    _timer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
+    _timer = Timer(const Duration(seconds: 3), _navigate);
+  }
 
-      final destino = AuthService().currentUser == null
-          ? const LoginScreen()
-          : const AuthenticatedHomeScreen();
-      Navigator.of(context)
-          .pushReplacement(MaterialPageRoute(builder: (_) => destino));
-    });
+  Future<void> _navigate() async {
+    if (!mounted) return;
+
+    Widget destination;
+    try {
+      if (AuthService().currentUser != null) {
+        destination = const AuthenticatedHomeScreen();
+      } else {
+        final hasCompleted = await OnboardingPreferences().hasCompleted();
+        destination = hasCompleted
+            ? const LoginScreen()
+            : const OnboardingScreen();
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo cargar la bienvenida: $error')),
+      );
+      destination = const LoginScreen();
+    }
+
+    if (!mounted) return;
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => destination));
   }
 
   @override
@@ -39,7 +60,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const Color brand = Color(0xFF3E54AC);
+    const Color brand = AppColors.primario;
 
     return Scaffold(
       backgroundColor: brand,
@@ -63,11 +84,11 @@ class _SplashScreenState extends State<SplashScreen> {
                           height: 150,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.superficie,
                             borderRadius: BorderRadius.circular(35),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.12),
+                                color: AppColors.sombra,
                                 blurRadius: 24,
                                 offset: const Offset(0, 10),
                               ),
@@ -85,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> {
                           style: TextStyle(
                             fontSize: 42,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AppColors.superficie,
                             letterSpacing: 1.2,
                           ),
                         ),
@@ -95,13 +116,13 @@ class _SplashScreenState extends State<SplashScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white,
+                            color: AppColors.superficie,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
                         const SizedBox(height: 45),
                         const CircularProgressIndicator(
-                          color: Colors.white,
+                          color: AppColors.superficie,
                           strokeWidth: 3,
                         ),
                       ],

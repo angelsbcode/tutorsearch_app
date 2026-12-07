@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../core/widgets/account_header.dart';
 import '../models/tutor_model.dart';
 import '../repositories/tutor_repository.dart';
@@ -48,7 +49,7 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: AppColors.fondo,
       body: SafeArea(
         child: Column(
           children: [
@@ -151,7 +152,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
         const Text(
           'Buscar tutor',
           style: TextStyle(
-            color: Color(0xFF172033),
+            color: AppColors.textoPrincipal,
             fontSize: 28,
             fontWeight: FontWeight.w700,
           ),
@@ -161,17 +162,17 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
           onChanged: (value) => setState(() => _query = value.trim()),
           decoration: InputDecoration(
             hintText: 'Nombre o materia',
-            prefixIcon: const Icon(Icons.search, color: Color(0xFF8A9BB5)),
+            prefixIcon: const Icon(Icons.search, color: AppColors.textoTerciario),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: AppColors.superficie,
             contentPadding: const EdgeInsets.symmetric(vertical: 15),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFDCE4EF)),
+              borderSide: const BorderSide(color: AppColors.borde),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFDCE4EF)),
+              borderSide: const BorderSide(color: AppColors.borde),
             ),
           ),
         ),
@@ -218,7 +219,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
         const SizedBox(height: 20),
         Text(
           '${_filteredTutors.length} tutores disponibles',
-          style: const TextStyle(color: Color(0xFF71829C), fontSize: 13),
+          style: const TextStyle(color: AppColors.textoSecundario, fontSize: 13),
         ),
         const SizedBox(height: 12),
         if (_filteredTutors.isEmpty)
@@ -241,9 +242,9 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
-      shadowColor: const Color(0x140F2344),
+      shadowColor: AppColors.sombra,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(15, 14, 14, 13),
@@ -258,7 +259,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                   child: Text(
                     initials,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: AppColors.superficie,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -271,7 +272,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                       Text(
                         tutor.nombre,
                         style: const TextStyle(
-                          color: Color(0xFF192236),
+                          color: AppColors.textoPrincipal,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
@@ -279,7 +280,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                       Text(
                         tutor.materia,
                         style: const TextStyle(
-                          color: Color(0xFF7A8BA5),
+                          color: AppColors.textoSecundario,
                           fontSize: 12,
                         ),
                       ),
@@ -298,8 +299,8 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                   icon: Icon(
                     favorite ? Icons.favorite : Icons.favorite_border,
                     color: favorite
-                        ? const Color(0xFF3F51B5)
-                        : const Color(0xFF93A2B8),
+                        ? AppColors.primario
+                        : AppColors.textoTerciario,
                   ),
                 ),
               ],
@@ -313,13 +314,13 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Icon(Icons.star, color: Color(0xFFFFB020), size: 17),
+                const Icon(Icons.star, color: AppColors.estrella, size: 17),
                 const SizedBox(width: 3),
                 Text(
                   '${tutor.calificacion.toStringAsFixed(1)}'
                   '${tutor.resenas > 0 ? ' (${tutor.resenas})' : ''}',
                   style: const TextStyle(
-                    color: Color(0xFF29364A),
+                    color: AppColors.textoPrincipal,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -328,19 +329,19 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                 Text(
                   tutor.costoTexto,
                   style: const TextStyle(
-                    color: Color(0xFF52657F),
+                    color: AppColors.textoMedio,
                     fontSize: 12,
                   ),
                 ),
                 const Spacer(),
-                const Icon(Icons.circle, size: 7, color: Color(0xFF18B981)),
+                const Icon(Icons.circle, size: 7, color: AppColors.exito),
                 const SizedBox(width: 5),
                 Text(
                   tutor.diasDisponibles.isEmpty
                       ? 'Consulta disponibilidad'
                       : 'Libre ${tutor.diasDisponibles.join(', ')}',
                   style: const TextStyle(
-                    color: Color(0xFF15966F),
+                    color: AppColors.exito,
                     fontSize: 11,
                   ),
                 ),
@@ -374,9 +375,9 @@ class _SearchFilterButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.superficie,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFDCE4EF)),
+          border: Border.all(color: AppColors.borde),
         ),
         child: Row(
           children: [
@@ -384,7 +385,7 @@ class _SearchFilterButton extends StatelessWidget {
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF394860), fontSize: 12),
+                style: const TextStyle(color: AppColors.textoMedio, fontSize: 12),
               ),
             ),
             const Icon(Icons.keyboard_arrow_down, size: 17),
@@ -405,12 +406,12 @@ class _InfoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF1FF),
+        color: AppColors.primarioSuave,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Color(0xFF4055C3), fontSize: 11),
+        style: const TextStyle(color: AppColors.primario, fontSize: 11),
       ),
     );
   }
@@ -425,12 +426,12 @@ class _EmptySearchResults extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 44),
       child: Column(
         children: [
-          Icon(Icons.search_off, size: 42, color: Color(0xFF94A3B8)),
+          Icon(Icons.search_off, size: 42, color: AppColors.textoDeshabilitado),
           SizedBox(height: 10),
           Text(
             'No encontramos tutores con esos filtros.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF64748B)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
         ],
       ),
@@ -451,20 +452,20 @@ class _StudentWelcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Spacer(),
-          const Icon(Icons.school_outlined, size: 52, color: Color(0xFF4659B8)),
+          const Icon(Icons.school_outlined, size: 52, color: AppColors.primario),
           const SizedBox(height: 20),
           const Text(
             'Encuentra apoyo para tus materias',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF192236),
+              color: AppColors.textoPrincipal,
             ),
           ),
           const SizedBox(height: 10),
           const Text(
             'Busca tutores, compara sus perfiles y elige el horario que mejor te funcione.',
-            style: TextStyle(color: Color(0xFF71829C), height: 1.5),
+            style: TextStyle(color: AppColors.textoSecundario, height: 1.5),
           ),
           const SizedBox(height: 22),
           SizedBox(
@@ -497,7 +498,7 @@ class _StudentProfile extends StatelessWidget {
         const Text(
           'Perfil',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 28,
             fontWeight: FontWeight.bold,
           ),
@@ -505,13 +506,13 @@ class _StudentProfile extends StatelessWidget {
         const SizedBox(height: 24),
         CircleAvatar(
           radius: 34,
-          backgroundColor: const Color(0xFF4659B8),
+          backgroundColor: AppColors.primario,
           child: user?.photoURL == null
               ? Text(
                   (user?.displayName?.isNotEmpty ?? false)
                       ? user!.displayName![0].toUpperCase()
                       : 'U',
-                  style: const TextStyle(color: Colors.white, fontSize: 24),
+                  style: const TextStyle(color: AppColors.superficie, fontSize: 24),
                 )
               : ClipOval(
                   child: Image.network(
@@ -520,7 +521,7 @@ class _StudentProfile extends StatelessWidget {
                     height: 68,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) =>
-                        const Icon(Icons.person, size: 38, color: Colors.white),
+                        const Icon(Icons.person, size: 38, color: AppColors.superficie),
                   ),
                 ),
         ),
@@ -535,7 +536,7 @@ class _StudentProfile extends StatelessWidget {
         Text(
           user?.email ?? '',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFF71829C)),
+          style: AppTextStyles.cuerpoSecundario,
         ),
         const SizedBox(height: 28),
         OutlinedButton.icon(
@@ -549,12 +550,6 @@ class _StudentProfile extends StatelessWidget {
 }
 
 Color _avatarColor(String id) {
-  const colors = [
-    Color(0xFF3949AB),
-    Color(0xFF18836D),
-    Color(0xFFC0522A),
-    Color(0xFF7546A8),
-  ];
   final index = int.tryParse(id);
-  return colors[(index ?? 0) % colors.length];
+  return AppColors.coloresAvatar[(index ?? 0) % AppColors.coloresAvatar.length];
 }

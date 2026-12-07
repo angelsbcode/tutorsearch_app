@@ -1,3 +1,4 @@
+import '../core_theme.dart';
 import 'package:flutter/material.dart';
 
 class TutorCard extends StatelessWidget {
@@ -23,11 +24,11 @@ class TutorCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.superficie,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppColors.sombra,
               blurRadius: 8,
               offset: const Offset(0, 4),
             )
@@ -45,8 +46,8 @@ class TutorCard extends StatelessWidget {
                   rutaImagen,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
-                    color: Colors.grey.shade200,
-                    child: const Icon(Icons.person, size: 40, color: Colors.grey),
+                    color: AppColors.bordeSuave,
+                    child: const Icon(Icons.person, size: 40, color: AppColors.textoTerciario),
                   ),
                 ),
               ),
@@ -64,7 +65,7 @@ class TutorCard extends StatelessWidget {
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: Color(0xFF1D1E29),
+                      color: AppColors.textoPrincipal,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -73,7 +74,7 @@ class TutorCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFF707483),
+                      color: AppColors.textoSecundario,
                       fontSize: 12,
                     ),
                   ),
@@ -81,7 +82,7 @@ class TutorCard extends StatelessWidget {
                   Text(
                     '\$${costoHora.toStringAsFixed(0)} / hr',
                     style: const TextStyle(
-                      color: Color(0xFF3F51B5),
+                      color: AppColors.primario,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),

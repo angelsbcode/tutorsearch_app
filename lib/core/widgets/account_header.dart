@@ -1,3 +1,4 @@
+import '../core_theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +9,7 @@ class AccountHeader extends StatelessWidget {
     super.key,
     required this.onSignOut,
     required this.signingOut,
-    this.foregroundColor = const Color(0xFF202733),
+    this.foregroundColor = AppColors.textoPrincipal,
     this.onEditProfile,
   });
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../models/tutoring_request.dart';
 import '../services/auth_service.dart';
 import '../services/tutoring_service.dart';
@@ -77,7 +78,7 @@ class _StudentTutoringRequestsScreenState
         const Text(
           'Mis tutorías',
           style: TextStyle(
-            color: Color(0xFF192236),
+            color: AppColors.textoPrincipal,
             fontSize: 27,
             fontWeight: FontWeight.bold,
           ),
@@ -85,7 +86,7 @@ class _StudentTutoringRequestsScreenState
         const SizedBox(height: 8),
         const Text(
           'Consulta tus solicitudes y responde a los cambios de horario.',
-          style: TextStyle(color: Color(0xFF71829C), height: 1.4),
+          style: TextStyle(color: AppColors.textoSecundario, height: 1.4),
         ),
         const SizedBox(height: 18),
         StreamBuilder<List<TutoringRequest>>(
@@ -152,7 +153,7 @@ class _StudentRequestCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
@@ -166,7 +167,7 @@ class _StudentRequestCard extends StatelessWidget {
                   child: Text(
                     request.subject,
                     style: const TextStyle(
-                      color: Color(0xFF192236),
+                      color: AppColors.textoPrincipal,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -178,13 +179,13 @@ class _StudentRequestCard extends StatelessWidget {
             const SizedBox(height: 7),
             Text(
               'Tutor: ${request.tutorName} · ${request.modality}',
-              style: const TextStyle(color: Color(0xFF52657F)),
+              style: AppTextStyles.cuerpoMedio,
             ),
             const SizedBox(height: 5),
             Text(
               '${_formatDateTime(request.startsAt)} · '
               '\$${request.hourlyPrice.toStringAsFixed(2)}',
-              style: const TextStyle(color: Color(0xFF52657F)),
+              style: AppTextStyles.cuerpoMedio,
             ),
             if (reschedulePending && request.proposedStartsAt != null) ...[
               const SizedBox(height: 10),
@@ -192,7 +193,7 @@ class _StudentRequestCard extends StatelessWidget {
                 'Nuevo horario propuesto: '
                 '${_formatDateTime(request.proposedStartsAt!)}',
                 style: const TextStyle(
-                  color: Color(0xFF4054B2),
+                  color: AppColors.primario,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -228,7 +229,7 @@ class _StudentRequestCard extends StatelessWidget {
                         : 'Cancelar tutoría',
                   ),
                   style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFFB54747),
+                    foregroundColor: AppColors.error,
                   ),
                 ),
               ),
@@ -251,30 +252,30 @@ class _RequestStatus extends StatelessWidget {
     final (label, color, background) = switch (status) {
       'confirmed' => (
         'Confirmada',
-        const Color(0xFF118568),
-        const Color(0xFFE2F7F1),
+        AppColors.exito,
+        AppColors.exitoSuave,
       ),
       'rejected' => (
         'Rechazada',
-        const Color(0xFFB54747),
-        const Color(0xFFFFE7E7),
+        AppColors.error,
+        AppColors.errorSuave,
       ),
       'cancelled_by_tutor' => (
         'Cancelada por tutor',
-        const Color(0xFFB54747),
-        const Color(0xFFFFE7E7),
+        AppColors.error,
+        AppColors.errorSuave,
       ),
       'cancelled_by_student' => (
         'Cancelada',
-        const Color(0xFF71829C),
-        const Color(0xFFE9EEF5),
+        AppColors.textoSecundario,
+        AppColors.superficieSuave,
       ),
       'reschedule_pending' => (
         'Cambio propuesto',
-        const Color(0xFF4054B2),
-        const Color(0xFFE9EDFF),
+        AppColors.primario,
+        AppColors.primarioSuave,
       ),
-      _ => ('Pendiente', const Color(0xFFAD6C00), const Color(0xFFFFF2D8)),
+      _ => ('Pendiente', AppColors.advertencia, AppColors.advertenciaSuave),
     };
 
     return Container(
@@ -307,12 +308,12 @@ class _RequestsMessage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 38),
       child: Column(
         children: [
-          Icon(icon, size: 44, color: const Color(0xFF94A3B8)),
+          Icon(icon, size: 44, color: AppColors.textoDeshabilitado),
           const SizedBox(height: 10),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
         ],
       ),

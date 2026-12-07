@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'register_screen.dart';
+import '../core/core_theme.dart';
+import '../services/onboarding_preferences.dart';
+import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -13,11 +15,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
 
   int _currentPage = 0;
-
-  static const Color _brand = Color(0xFF3E54AC);
-  static const Color _background = Color(0xFFF6F8FC);
-  static const Color _heading = Color(0xFF151D3B);
-  static const Color _secondary = Color(0xFF64748B);
+  bool _leaving = false;
 
   static const List<Map<String, String>> _slides = [
     {
@@ -43,22 +41,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     },
   ];
 
-  void _irAlRegistro() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
-    );
+  Future<void> _openLogin() async {
+    if (_leaving) return;
+    setState(() => _leaving = true);
+    try {
+      await OnboardingPreferences().markCompleted();
+      if (!mounted) return;
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _leaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo guardar la bienvenida: $error')),
+      );
+    }
   }
 
-  void _siguiente() {
+  Future<void> _siguiente() async {
     if (_currentPage < _slides.length - 1) {
       if (!_controller.hasClients) return;
 
-      _controller.nextPage(
+      await _controller.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOutCubic,
       );
     } else {
-      _irAlRegistro();
+      await _openLogin();
     }
   }
 
@@ -76,14 +86,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           height: 42,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: _brand,
+            color: AppColors.primario,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Image.asset(
             'images/buho.png',
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) {
-              return const Icon(Icons.school, color: Colors.white);
+              return const Icon(Icons.school, color: AppColors.superficie);
             },
           ),
         ),
@@ -97,7 +107,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: _heading,
+                  color: AppColors.textoPrincipal,
                 ),
               ),
               Text(
@@ -105,17 +115,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 style: TextStyle(
                   fontSize: 9,
                   letterSpacing: 0.6,
-                  color: _secondary,
+                  color: AppColors.textoSecundario,
                 ),
               ),
             ],
           ),
         ),
         TextButton(
-          onPressed: _irAlRegistro,
-          child: const Text(
+          onPressed: _leaving ? null : _openLogin,
+          child: Text(
             'Omitir',
-            style: TextStyle(color: _brand, fontWeight: FontWeight.w600),
+            style: AppTextStyles.etiqueta.copyWith(
+              color: AppColors.primario,
+            ),
           ),
         ),
       ],
@@ -138,7 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 5),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFE9EEF9),
+              color: AppColors.superficieSuave,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Center(
@@ -153,7 +165,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       return const Center(
                         child: Icon(
                           Icons.image_not_supported_outlined,
-                          color: _brand,
+                          color: AppColors.primario,
                           size: 48,
                         ),
                       );
@@ -180,7 +192,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           width: seleccionado ? 28 : 9,
           height: 9,
           decoration: BoxDecoration(
-            color: seleccionado ? _brand : const Color(0xFFCBD5E1),
+            color: seleccionado ? AppColors.primario : AppColors.borde,
             borderRadius: BorderRadius.circular(20),
           ),
         );
@@ -195,10 +207,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       width: double.infinity,
       height: 52,
       child: ElevatedButton(
-        onPressed: _siguiente,
+        onPressed: _leaving ? null : _siguiente,
         style: ElevatedButton.styleFrom(
-          backgroundColor: _brand,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primario,
+          foregroundColor: AppColors.superficie,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -206,14 +218,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              ultimaPagina ? 'Comenzar' : 'Siguiente',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(width: 10),
-            const Icon(Icons.arrow_forward_rounded, size: 20),
-          ],
+          children: _leaving
+              ? const [
+                  SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.superficie,
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Text('Guardando...'),
+                ]
+              : [
+                  Text(
+                    ultimaPagina ? 'Comenzar' : 'Siguiente',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.arrow_forward_rounded, size: 20),
+                ],
         ),
       ),
     );
@@ -222,7 +250,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: AppColors.fondo,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -264,7 +292,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             style: TextStyle(
                               fontSize: compacto ? 22 : 26,
                               fontWeight: FontWeight.bold,
-                              color: _heading,
+                              color: AppColors.textoPrincipal,
                             ),
                           ),
 
@@ -278,7 +306,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               style: TextStyle(
                                 fontSize: compacto ? 13 : 15,
                                 height: 1.5,
-                                color: _secondary,
+                                color: AppColors.textoSecundario,
                               ),
                             ),
                           ),

@@ -1,8 +1,14 @@
 # TutorUP
 
 Aplicación Flutter conectada con Firebase Authentication, Cloud Firestore y
-Firebase Storage. El acceso inicial es el inicio de sesión; desde ahí se puede
-abrir el registro si todavía no existe una cuenta.
+Firebase Storage. Después de la guía de bienvenida, el acceso principal es el
+inicio de sesión; desde ahí se puede abrir el registro si todavía no existe
+una cuenta.
+
+En la primera ejecución se muestra la guía de bienvenida antes del acceso.
+**Omitir** y **Comenzar** llevan al inicio de sesión y guardan la preferencia en
+el dispositivo; en las siguientes aperturas se puede ir directamente al acceso.
+Una sesión ya iniciada entra directamente a su pantalla principal.
 
 ## Desarrollo local
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../models/tutor_offering.dart';
 import '../services/auth_service.dart';
 import '../services/tutoring_service.dart';
@@ -22,7 +23,7 @@ class _TutorOfferingsScreenState extends State<TutorOfferingsScreen> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.transparente,
       builder: (context) => _OfferingEditor(
         service: _service,
         offering: offering,
@@ -71,7 +72,7 @@ class _TutorOfferingsScreenState extends State<TutorOfferingsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: AppColors.fondo,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(),
         icon: const Icon(Icons.add),
@@ -97,7 +98,7 @@ class _TutorOfferingsScreenState extends State<TutorOfferingsScreen> {
               const Text(
                 'Mis materias',
                 style: TextStyle(
-                  color: Color(0xFF192236),
+                  color: AppColors.textoPrincipal,
                   fontSize: 27,
                   fontWeight: FontWeight.bold,
                 ),
@@ -106,7 +107,7 @@ class _TutorOfferingsScreenState extends State<TutorOfferingsScreen> {
               const Text(
                 'Publica lo que enseñas, tu precio por hora y los horarios '
                 'en que puedes dar tutoría.',
-                style: TextStyle(color: Color(0xFF71829C), height: 1.4),
+                style: TextStyle(color: AppColors.textoSecundario, height: 1.4),
               ),
               const SizedBox(height: 18),
               if (offerings.isEmpty)
@@ -275,7 +276,7 @@ class _OfferingEditorState extends State<_OfferingEditor> {
       ),
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.superficie,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Form(
@@ -286,7 +287,7 @@ class _OfferingEditorState extends State<_OfferingEditor> {
             Text(
               widget.offering == null ? 'Agregar materia' : 'Editar materia',
               style: const TextStyle(
-                color: Color(0xFF192236),
+                color: AppColors.textoPrincipal,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
@@ -448,7 +449,7 @@ class _OfferingCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
+      color: AppColors.superficie,
       elevation: 1,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: Padding(
@@ -462,7 +463,7 @@ class _OfferingCard extends StatelessWidget {
                   child: Text(
                     offering.subject,
                     style: const TextStyle(
-                      color: Color(0xFF192236),
+                      color: AppColors.textoPrincipal,
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
@@ -472,8 +473,8 @@ class _OfferingCard extends StatelessWidget {
                   offering.active ? 'Activa' : 'Pausada',
                   style: TextStyle(
                     color: offering.active
-                        ? const Color(0xFF118568)
-                        : const Color(0xFF71829C),
+                        ? AppColors.exito
+                        : AppColors.textoSecundario,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -483,13 +484,13 @@ class _OfferingCard extends StatelessWidget {
             Text(
               '\$${offering.hourlyPrice.toStringAsFixed(2)} / hora · '
               '${offering.modality}',
-              style: const TextStyle(color: Color(0xFF52657F)),
+              style: AppTextStyles.cuerpoMedio,
             ),
             if (offering.description.isNotEmpty) ...[
               const SizedBox(height: 7),
               Text(
                 offering.description,
-                style: const TextStyle(color: Color(0xFF71829C)),
+                style: AppTextStyles.cuerpoSecundario,
               ),
             ],
             const SizedBox(height: 9),
@@ -500,7 +501,7 @@ class _OfferingCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '$days · $timeRange',
-                    style: const TextStyle(color: Color(0xFF52657F)),
+                    style: AppTextStyles.cuerpoMedio,
                   ),
                 ),
               ],
@@ -524,8 +525,8 @@ class _OfferingCard extends StatelessWidget {
                   label: Text(offering.active ? 'Desactivar' : 'Reactivar'),
                   style: TextButton.styleFrom(
                     foregroundColor: offering.active
-                        ? const Color(0xFFB54747)
-                        : const Color(0xFF118568),
+                        ? AppColors.error
+                        : AppColors.exito,
                   ),
                 ),
               ],
@@ -557,12 +558,12 @@ class _OfferingMessage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 44, color: const Color(0xFF94A3B8)),
+          Icon(icon, size: 44, color: AppColors.textoDeshabilitado),
           const SizedBox(height: 10),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: AppTextStyles.cuerpoSecundario,
           ),
         ],
       ),

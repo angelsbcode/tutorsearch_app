@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import '../services/auth_service.dart';
 import 'admin_dashboard_screen.dart';
 import 'catalog_screen.dart';
@@ -57,7 +58,7 @@ class _AuthenticatedHomeScreenState extends State<AuthenticatedHomeScreen> {
                     const Icon(
                       Icons.cloud_off_outlined,
                       size: 48,
-                      color: Color(0xFF4659B8),
+                      color: AppColors.primario,
                     ),
                     const SizedBox(height: 16),
                     Text(

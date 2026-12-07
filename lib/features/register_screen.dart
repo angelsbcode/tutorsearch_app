@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/core_theme.dart';
 import 'auth_home_screen.dart';
 import 'login_screen.dart';
 import '../services/auth_service.dart';
@@ -23,12 +24,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final AuthService _auth = AuthService();
   String _tipoUsuario = 'Alumno';
 
-  static const Color primario = Color(0xFF4659B8);
-  static const Color borde = Color(0xFF74446B);
-  static const Color fondo = Color(0xFFF8F9FC);
-  static const Color texto = Color(0xFF202733);
-  static const Color secundario = Color(0xFF707986);
-
   @override
   void dispose() {
     _nombreController.dispose();
@@ -44,30 +39,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }) {
     return InputDecoration(
       hintText: sugerencia,
-      hintStyle: const TextStyle(color: secundario, fontSize: 14),
+      hintStyle: AppTextStyles.cuerpoSecundario,
       suffixIcon: sufijo,
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.superficie,
       contentPadding: EdgeInsets.symmetric(
         horizontal: 16,
         vertical: paddingVertical,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: borde),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.borde),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primario, width: 1.8),
+        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderSide: const BorderSide(color: AppColors.primario, width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: const BorderSide(color: AppColors.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 1.8),
+        borderSide: const BorderSide(color: AppColors.error, width: 1.8),
       ),
       errorMaxLines: 2,
     );
@@ -79,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       style: const TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: texto,
+        color: AppColors.textoPrincipal,
       ),
     );
   }
@@ -100,10 +95,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
           height: altura,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: seleccionado ? const Color(0xFFEFF1FB) : Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            color: seleccionado
+                ? AppColors.primarioSuave
+                : AppColors.superficie,
+            borderRadius: BorderRadius.circular(AppRadii.sm),
             border: Border.all(
-              color: seleccionado ? primario : borde,
+              color: seleccionado ? AppColors.primario : AppColors.borde,
               width: seleccionado ? 1.8 : 1,
             ),
           ),
@@ -112,7 +109,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             style: TextStyle(
               fontSize: compacto ? 13 : 14,
               fontWeight: seleccionado ? FontWeight.w600 : FontWeight.w400,
-              color: seleccionado ? primario : texto,
+              color: seleccionado
+                  ? AppColors.primario
+                  : AppColors.textoPrincipal,
             ),
           ),
         ),
@@ -158,7 +157,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: fondo,
+      backgroundColor: AppColors.fondo,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: LayoutBuilder(
@@ -243,13 +242,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               width: alturaLogo,
                               height: alturaLogo,
                               decoration: BoxDecoration(
-                                color: primario,
+                                color: AppColors.primario,
                                 borderRadius: BorderRadius.circular(13),
                               ),
                               child: Icon(
                                 Icons.school_outlined,
                                 size: muyCompacto ? 22 : 27,
-                                color: Colors.white,
+                                color: AppColors.superficie,
                               ),
                             ),
 
@@ -260,7 +259,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               style: TextStyle(
                                 fontSize: muyCompacto ? 21 : 24,
                                 fontWeight: FontWeight.bold,
-                                color: texto,
+                                color: AppColors.textoPrincipal,
                               ),
                             ),
 
@@ -270,7 +269,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               'Usa tu correo institucional para empezar.',
                               style: TextStyle(
                                 fontSize: muyCompacto ? 13 : 15,
-                                color: secundario,
+                                color: AppColors.textoSecundario,
                               ),
                             ),
 
@@ -354,7 +353,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     _ocultarPassword
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: borde,
+                                    color: AppColors.borde,
                                     size: 22,
                                   ),
                                   onPressed: () {
@@ -381,7 +380,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             const Text(
                               'Mínimo 8 caracteres',
-                              style: TextStyle(fontSize: 12, color: secundario),
+                              style: AppTextStyles.textoAuxiliar,
                             ),
 
                             SizedBox(height: espacioPrincipal),
@@ -418,8 +417,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ? null
                                     : _crearCuentaConFirebase,
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: primario,
-                                  foregroundColor: Colors.white,
+                                  backgroundColor: AppColors.primario,
+                                  foregroundColor: AppColors.superficie,
                                   elevation: 0,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -427,7 +426,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                                 child: _cargando
                                     ? const CircularProgressIndicator(
-                                        color: Colors.white,
+                                        color: AppColors.superficie,
                                       )
                                     : const Text(
                                         'Crear cuenta',
@@ -451,7 +450,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     '¿Ya tienes cuenta?',
                                     style: TextStyle(
                                       fontSize: 13,
-                                      color: secundario,
+                                      color: AppColors.textoSecundario,
                                     ),
                                   ),
                                   TextButton(
@@ -468,7 +467,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: primario,
+                                        color: AppColors.primario,
                                       ),
                                     ),
                                   ),
