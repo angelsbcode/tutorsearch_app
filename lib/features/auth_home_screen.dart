@@ -4,6 +4,7 @@ import '../core/core_theme.dart';
 import '../services/auth_service.dart';
 import 'admin_dashboard_screen.dart';
 import 'catalog_screen.dart';
+import 'role_mode_selection_screen.dart';
 import 'student_tutor_search_screen.dart';
 import 'tutor_home_screen.dart';
 
@@ -14,8 +15,9 @@ Widget homeForRole(String? role) {
     case 'alumno':
       return const StudentTutorSearchScreen();
     case 'tutor':
-    case 'ambos':
       return const TutorHomeScreen();
+    case 'ambos':
+      return const RoleModeSelectionScreen();
     default:
       return const TutorCatalogScreen();
   }

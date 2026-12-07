@@ -7,11 +7,17 @@ import '../repositories/tutor_repository.dart';
 import '../services/auth_service.dart';
 import 'edit_profile_screen.dart';
 import 'login_screen.dart';
+import 'role_mode_selection_screen.dart';
 import 'student_tutor_offerings_screen.dart';
 import 'student_tutoring_requests_screen.dart';
 
 class StudentTutorSearchScreen extends StatefulWidget {
-  const StudentTutorSearchScreen({super.key});
+  const StudentTutorSearchScreen({
+    super.key,
+    this.allowModeSwitch = false,
+  });
+
+  final bool allowModeSwitch;
 
   @override
   State<StudentTutorSearchScreen> createState() =>
@@ -46,6 +52,15 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
     if (mounted) setState(() {});
   }
 
+  void _switchMode() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(
+        builder: (_) => const RoleModeSelectionScreen(),
+      ),
+      (_) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -59,6 +74,7 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
                 signingOut: _signingOut,
                 onSignOut: _signOut,
                 onEditProfile: _editProfile,
+                onSwitchMode: widget.allowModeSwitch ? _switchMode : null,
               ),
             ),
             Expanded(

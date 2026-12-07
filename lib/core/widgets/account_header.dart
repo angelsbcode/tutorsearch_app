@@ -11,12 +11,14 @@ class AccountHeader extends StatelessWidget {
     required this.signingOut,
     this.foregroundColor = AppColors.textoPrincipal,
     this.onEditProfile,
+    this.onSwitchMode,
   });
 
   final VoidCallback onSignOut;
   final bool signingOut;
   final Color foregroundColor;
   final VoidCallback? onEditProfile;
+  final VoidCallback? onSwitchMode;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +86,12 @@ class AccountHeader extends StatelessWidget {
                 tooltip: 'Editar perfil',
                 onPressed: onEditProfile,
                 icon: Icon(Icons.edit_outlined, color: foregroundColor),
+              ),
+            if (onSwitchMode != null)
+              IconButton(
+                tooltip: 'Cambiar modo',
+                onPressed: onSwitchMode,
+                icon: Icon(Icons.swap_horiz_rounded, color: foregroundColor),
               ),
             IconButton(
               tooltip: 'Cerrar sesión',
