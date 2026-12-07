@@ -40,6 +40,7 @@ dependencies:
   cloud_firestore: ^6.10.0
   firebase_storage: ^13.6.1
   cloud_functions: ^6.5.1
+  http: ^1.6.0
   image_picker: ^1.2.4
   shared_preferences: ^2.5.6
 

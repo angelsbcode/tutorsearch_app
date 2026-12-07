@@ -20,6 +20,7 @@ class TutoringRequest {
     required this.availability,
     required this.timezoneOffsetMinutes,
     this.proposedStartsAt,
+    this.reviewSubmittedAt,
   });
 
   final String id;
@@ -38,6 +39,7 @@ class TutoringRequest {
   final List<WeeklyAvailability> availability;
   final int timezoneOffsetMinutes;
   final DateTime? proposedStartsAt;
+  final DateTime? reviewSubmittedAt;
 
   List<DateTime> startInstantsForLocalDate(DateTime localDate) {
     return scheduledStartInstants(
@@ -56,6 +58,7 @@ class TutoringRequest {
     }
 
     final proposed = data['proposedStartsAt'];
+    final reviewSubmitted = data['reviewSubmittedAt'];
     final schedule = data['availability'];
     return TutoringRequest(
       id: id,
@@ -87,6 +90,11 @@ class TutoringRequest {
           ? proposed.toDate()
           : proposed is DateTime
           ? proposed
+          : null,
+      reviewSubmittedAt: reviewSubmitted is Timestamp
+          ? reviewSubmitted.toDate()
+          : reviewSubmitted is DateTime
+          ? reviewSubmitted
           : null,
     );
   }

@@ -156,5 +156,15 @@ service cloud.firestore {
           || isAdmin());
       allow create, update, delete: if false;
     }
+
+    match /tutorRatings/{tutorUid} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+
+    match /tutorReviews/{reviewId} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
   }
 }

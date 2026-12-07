@@ -4,6 +4,7 @@ import '../../core/core_theme.dart';
 import '../../models/tutoring_request.dart';
 import '../../services/auth_service.dart';
 import '../../services/tutoring_service.dart';
+import 'tutor_reviews_screen.dart';
 
 class StudentTutoringRequestsScreen extends StatefulWidget {
   const StudentTutoringRequestsScreen({super.key});
@@ -65,6 +66,27 @@ class _StudentTutoringRequestsScreenState
     }
   }
 
+  Future<void> _review(TutoringRequest request) async {
+    setState(() => _workingRequestId = request.id);
+    try {
+      final submitted = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => SubmitTutorReviewScreen(
+            requestId: request.id,
+            tutorName: request.tutorName,
+            subject: request.subject,
+          ),
+        ),
+      );
+      if (!mounted || submitted != true) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gracias por compartir tu experiencia.')),
+      );
+    } finally {
+      if (mounted) setState(() => _workingRequestId = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = AuthService().currentUser;
@@ -116,6 +138,7 @@ class _StudentTutoringRequestsScreenState
                       onAcceptChange: () => _act(request, 'accept_proposal'),
                       onDeclineChange: () => _act(request, 'decline_proposal'),
                       onCancel: () => _cancel(request),
+                      onReview: () => _review(request),
                     ),
                   )
                   .toList(),
@@ -134,6 +157,7 @@ class _StudentRequestCard extends StatelessWidget {
     required this.onAcceptChange,
     required this.onDeclineChange,
     required this.onCancel,
+    required this.onReview,
   });
 
   final TutoringRequest request;
@@ -141,6 +165,7 @@ class _StudentRequestCard extends StatelessWidget {
   final VoidCallback onAcceptChange;
   final VoidCallback onDeclineChange;
   final VoidCallback onCancel;
+  final VoidCallback onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +175,14 @@ class _StudentRequestCard extends StatelessWidget {
       'confirmed',
       'reschedule_pending',
     }.contains(request.status);
+    final reviewAvailable =
+        request.status == 'confirmed' &&
+        !request.endsAt.isAfter(DateTime.now()) &&
+        request.reviewSubmittedAt == null;
+    final reviewSubmitted =
+        request.status == 'confirmed' &&
+        !request.endsAt.isAfter(DateTime.now()) &&
+        request.reviewSubmittedAt != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -216,6 +249,30 @@ class _StudentRequestCard extends StatelessWidget {
                 ],
               ),
             ],
+            if (reviewAvailable) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: working ? null : onReview,
+                  icon: const Icon(Icons.star_outline),
+                  label: const Text('Evaluar tutor'),
+                ),
+              ),
+            ],
+            if (reviewSubmitted) ...[
+              const SizedBox(height: 8),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'Evaluación enviada',
+                  style: TextStyle(
+                    color: AppColors.exito,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
             if (cancellable) ...[
               const SizedBox(height: 8),
               Align(
@@ -228,9 +285,7 @@ class _StudentRequestCard extends StatelessWidget {
                         ? 'Cancelar solicitud'
                         : 'Cancelar tutoría',
                   ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: AppColors.error),
                 ),
               ),
             ],
@@ -250,16 +305,8 @@ class _RequestStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, color, background) = switch (status) {
-      'confirmed' => (
-        'Confirmada',
-        AppColors.exito,
-        AppColors.exitoSuave,
-      ),
-      'rejected' => (
-        'Rechazada',
-        AppColors.error,
-        AppColors.errorSuave,
-      ),
+      'confirmed' => ('Confirmada', AppColors.exito, AppColors.exitoSuave),
+      'rejected' => ('Rechazada', AppColors.error, AppColors.errorSuave),
       'cancelled_by_tutor' => (
         'Cancelada por tutor',
         AppColors.error,

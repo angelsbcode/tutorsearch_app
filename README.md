@@ -59,12 +59,19 @@ Cloud Functions para evitar reservar un horario ocupado.
 
 El precio mostrado es informativo; la app todavía no procesa pagos.
 
+Al terminar una tutoría confirmada, el alumno puede dejar una calificación de
+1 a 5 y un comentario opcional. Las reseñas son anónimas y solo se aceptan una
+vez por solicitud; Cloud Functions valida la cuenta participante y el horario
+finalizado. Las colecciones `tutorReviews` y `tutorRatings` son de solo lectura
+desde la app y se actualizan únicamente desde la función confiable.
+
 Firestore crea las colecciones al guardar el primer documento. La app usa
 `user/{uid}` para perfiles, `tutorOfferings/{offeringId}` para materias
 publicadas, `tutoringRequests/{requestId}` para solicitudes y
 `userReports/{reportId}` para reportes administrativos. Las solicitudes se
 crean y actualizan únicamente mediante Cloud Functions; las reglas limitan las
-lecturas al alumno y tutor participantes. `demoTutorOfferings/{offeringId}`
+lecturas al alumno y tutor participantes. Los documentos públicos de reseñas
+no guardan el UID, correo ni nombre del alumno. `demoTutorOfferings/{offeringId}`
 contiene perfiles de muestra sin cuenta, correo ni posibilidad de agendar; solo
 los usuarios autenticados pueden leerlos y las escrituras desde la app están
 bloqueadas.
@@ -87,8 +94,8 @@ lectura.
 
 Habilita Email/Password en Firebase Authentication y configura Cloud Firestore
 y Firebase Storage en el proyecto. El despliegue incluye las funciones para
-crear/gestionar solicitudes, las reglas de las nuevas colecciones y las reglas
-de Storage:
+crear/gestionar solicitudes y reseñas, las reglas de las nuevas colecciones y
+las reglas de Storage:
 
 ```powershell
 npm --prefix functions ci

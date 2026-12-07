@@ -4,6 +4,7 @@ import '../../core/core_theme.dart';
 import '../../models/tutor_offering.dart';
 import '../../services/auth_service.dart';
 import '../../services/tutoring_service.dart';
+import 'tutor_reviews_screen.dart';
 
 class StudentTutorOfferingsScreen extends StatefulWidget {
   const StudentTutorOfferingsScreen({super.key});
@@ -143,6 +144,14 @@ class _StudentTutorOfferingsScreenState
             (offering) => _TutorOfferingCard(
               offering: offering,
               onRequest: () => _request(offering),
+              onViewReviews: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => TutorReviewsScreen(
+                    tutorUid: offering.tutorUid,
+                    tutorName: offering.tutorName,
+                  ),
+                ),
+              ),
             ),
           )
           .toList(),
@@ -151,10 +160,15 @@ class _StudentTutorOfferingsScreenState
 }
 
 class _TutorOfferingCard extends StatelessWidget {
-  const _TutorOfferingCard({required this.offering, required this.onRequest});
+  const _TutorOfferingCard({
+    required this.offering,
+    required this.onRequest,
+    required this.onViewReviews,
+  });
 
   final TutorOffering offering;
   final VoidCallback onRequest;
+  final VoidCallback onViewReviews;
 
   @override
   Widget build(BuildContext context) {
@@ -259,6 +273,17 @@ class _TutorOfferingCard extends StatelessWidget {
                   ),
               ],
             ),
+            if (!offering.isDemo) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onViewReviews,
+                  icon: const Icon(Icons.star_outline),
+                  label: const Text('Ver calificaciones y reseñas'),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [

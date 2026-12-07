@@ -785,3 +785,147 @@ export const deleteUserAccount = onCall({ region }, async (request) => {
         );
       });
     });
+
+    export const createTutorReview = onCall({ region }, async (request) => {
+      const studentUid = request.auth?.uid;
+      if (!studentUid) {
+        throw new HttpsError("unauthenticated", "Debes iniciar sesión.");
+      }
+
+      const requestId = requireText(request.data?.requestId, "La tutoría", 1, 128);
+      const rating = requireInteger(request.data?.rating, "La calificación", 1, 5);
+      const comment = request.data?.comment === undefined
+        ? ""
+        : requireText(request.data.comment, "El comentario", 0, 1000);
+      const db = getFirestore();
+      const requestRef = db.collection("tutoringRequests").doc(requestId);
+      const profileRef = db.collection("user").doc(studentUid);
+      const reviewRef = db.collection("tutorReviews").doc(requestId);
+
+      return db.runTransaction(async (transaction) => {
+        const [session, profile] = await Promise.all([
+          transaction.get(requestRef),
+          transaction.get(profileRef),
+        ]);
+        if (!session.exists) {
+          throw new HttpsError("not-found", "No se encontró la tutoría.");
+        }
+
+        const sessionData = session.data()!;
+        const profileData = profile.data();
+        if (
+          !profile.exists ||
+          !isActiveProfile(profileData) ||
+          !["alumno", "ambos"].includes(String(profileData?.rol).toLowerCase())
+        ) {
+          throw new HttpsError(
+            "permission-denied",
+            "Esta cuenta no puede evaluar tutorías.",
+          );
+        }
+        if (sessionData.studentUid !== studentUid) {
+          throw new HttpsError(
+            "permission-denied",
+            "Solo el alumno de la tutoría puede evaluarla.",
+          );
+        }
+        if (sessionData.status !== "confirmed") {
+          throw new HttpsError(
+            "failed-precondition",
+            "Solo puedes evaluar una tutoría confirmada.",
+          );
+        }
+        if (timeFrom(sessionData, "endsAt") > Date.now()) {
+          throw new HttpsError(
+            "failed-precondition",
+            "Podrás evaluar al tutor cuando termine la tutoría.",
+          );
+        }
+        if (sessionData.reviewSubmittedAt != null) {
+          throw new HttpsError(
+            "already-exists",
+            "Esta tutoría ya fue evaluada.",
+          );
+        }
+
+        const tutorUid = sessionData.tutorUid;
+        if (typeof tutorUid !== "string" || !tutorUid || tutorUid === studentUid) {
+          throw new HttpsError(
+            "failed-precondition",
+            "No se puede evaluar al tutor de esta tutoría.",
+          );
+        }
+        const tutorProfile = await transaction.get(
+          db.collection("user").doc(tutorUid),
+        );
+        const tutorProfileData = tutorProfile.data();
+        if (
+          !tutorProfile.exists ||
+          !isActiveProfile(tutorProfileData) ||
+          !["tutor", "ambos"].includes(
+            String(tutorProfileData?.rol).toLowerCase(),
+          )
+        ) {
+          throw new HttpsError(
+            "failed-precondition",
+            "El tutor ya no tiene una cuenta activa.",
+          );
+        }
+
+        const ratingRef = db.collection("tutorRatings").doc(tutorUid);
+        const [existingReview, currentRating] = await Promise.all([
+          transaction.get(reviewRef),
+          transaction.get(ratingRef),
+        ]);
+        if (existingReview.exists) {
+          throw new HttpsError(
+            "already-exists",
+            "Esta tutoría ya fue evaluada.",
+          );
+        }
+
+        const currentData = currentRating.data();
+        const currentCount = currentData?.ratingCount ?? 0;
+        const currentSum = currentData?.ratingSum ?? 0;
+        if (
+          typeof currentCount !== "number" ||
+          !Number.isInteger(currentCount) ||
+          currentCount < 0 ||
+          typeof currentSum !== "number" ||
+          !Number.isFinite(currentSum) ||
+          currentSum < 0
+        ) {
+          throw new HttpsError(
+            "failed-precondition",
+            "El historial de calificaciones no es válido.",
+          );
+        }
+
+        const ratingCount = currentCount + 1;
+        const ratingSum = currentSum + rating;
+        transaction.create(reviewRef, {
+          authorLabel: "Alumno verificado",
+          comment,
+          createdAt: FieldValue.serverTimestamp(),
+          rating,
+          subject: sessionData.subject ?? "Tutoría",
+          tutorUid,
+          verified: true,
+        });
+        transaction.update(requestRef, {
+          reviewSubmittedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        transaction.set(ratingRef, {
+          ratingAverage: Math.round((ratingSum / ratingCount) * 100) / 100,
+          ratingCount,
+          ratingSum,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+
+        return {
+          ratingAverage: Math.round((ratingSum / ratingCount) * 100) / 100,
+          ratingCount,
+        };
+      });
+    });

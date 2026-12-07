@@ -213,6 +213,10 @@ class AuthService {
       switch (error.code) {
         case 'permission-denied':
           return 'Firebase rechazó el acceso. Revisa las reglas de Firestore y Storage.';
+        case 'object-not-found':
+        case 'bucket-not-found':
+          return 'Firebase Storage no encontró la foto. Comprueba que Storage '
+              'tenga un bucket creado y que sus reglas estén desplegadas.';
         case 'unavailable':
         case 'network-request-failed':
           return 'No hay conexión con Firebase. Revisa tu internet e inténtalo de nuevo.';
