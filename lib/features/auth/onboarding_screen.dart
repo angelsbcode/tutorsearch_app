@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../services/onboarding_preferences.dart';
+import '../../core/core_theme.dart';
+import '../../services/onboarding_preferences.dart';
 import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {

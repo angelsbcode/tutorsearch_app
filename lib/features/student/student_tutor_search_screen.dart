@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../core/core_theme.dart';
-import '../core/widgets/account_header.dart';
-import '../models/tutor_model.dart';
-import '../repositories/tutor_repository.dart';
-import '../services/auth_service.dart';
-import 'edit_profile_screen.dart';
-import 'login_screen.dart';
+import '../../core/core_theme.dart';
+import '../../core/widgets/account_header.dart';
+import '../../models/tutor_model.dart';
+import '../../repositories/tutor_repository.dart';
+import '../../services/auth_service.dart';
+import '../shared/edit_profile_screen.dart';
+import '../auth/login_screen.dart';
 import 'student_tutor_offerings_screen.dart';
 import 'student_tutoring_requests_screen.dart';
 
