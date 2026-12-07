@@ -67,6 +67,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isActiveProfile(
+  profile: FirebaseFirestore.DocumentData | undefined,
+): profile is FirebaseFirestore.DocumentData {
+  return profile !== undefined &&
+    (profile.estado === undefined || profile.estado === "activo");
+}
+
 function isAvailableAt(
   availability: unknown,
   weekday: number,
@@ -430,7 +437,7 @@ export const deleteUserAccount = onCall({ region }, async (request) => {
 
         if (
           !profile.exists ||
-          profileData?.estado !== "activo" ||
+          !isActiveProfile(profileData) ||
           !["alumno", "ambos"].includes(String(profileData?.rol).toLowerCase())
         ) {
           throw new HttpsError(
@@ -481,7 +488,7 @@ export const deleteUserAccount = onCall({ region }, async (request) => {
         );
         if (
           !tutorProfile.exists ||
-          tutorProfile.data()?.estado !== "activo" ||
+          !isActiveProfile(tutorProfile.data()) ||
           !["tutor", "ambos"].includes(
             String(tutorProfile.data()?.rol).toLowerCase(),
           )
@@ -567,7 +574,7 @@ export const deleteUserAccount = onCall({ region }, async (request) => {
             "No tienes permiso para cambiar esta solicitud.",
           );
         }
-        if (profile.data()?.estado !== "activo") {
+        if (!isActiveProfile(profile.data())) {
           throw new HttpsError("permission-denied", "La cuenta no está activa.");
         }
 

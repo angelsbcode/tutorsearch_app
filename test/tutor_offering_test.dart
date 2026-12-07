@@ -47,5 +47,31 @@ void main() {
       expect(offering.demoDaysAvailable, ['Lun']);
       expect(offering.demoTimeRanges, ['Tarde']);
     });
+
+    test('finds the next date with an available tutoring slot', () {
+      final today = DateTime.now();
+      final firstDate = DateTime(today.year, today.month, today.day);
+      final nextDate = firstDate.add(const Duration(days: 1));
+      final offering = TutorOffering(
+        id: 'offering',
+        tutorUid: 'tutor',
+        tutorName: 'Tutor',
+        subject: 'Matemáticas',
+        description: '',
+        hourlyPrice: 200,
+        modality: 'En línea',
+        availability: [
+          WeeklyAvailability(
+            weekday: nextDate.weekday,
+            startMinute: 12 * 60,
+            endMinute: 13 * 60,
+          ),
+        ],
+        timezoneOffsetMinutes: today.timeZoneOffset.inMinutes,
+        active: true,
+      );
+
+      expect(offering.firstAvailableDate(from: firstDate), nextDate);
+    });
   });
 }

@@ -24,6 +24,9 @@ La configuración FlutterFire del proyecto apunta a `tutorsearchapp-b7d46`.
 Cada perfil se guarda en `user/{uid}`. El nombre se sincroniza con Firebase
 Authentication y Firestore; las fotos se guardan en
 `profile_photos/{uid}/...` y se limitan a 5 MB.
+Para compatibilidad, un perfil antiguo sin `estado` se considera activo; si
+el perfil tiene un estado explícito distinto de `activo`, ese bloqueo se
+mantiene.
 
 ## Panel administrativo
 

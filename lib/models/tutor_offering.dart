@@ -130,6 +130,18 @@ class TutorOffering {
       localDate: localDate,
     );
   }
+
+  DateTime? firstAvailableDate({
+    required DateTime from,
+    int daysAhead = 180,
+  }) {
+    final firstDate = DateTime(from.year, from.month, from.day);
+    for (var offset = 0; offset <= daysAhead; offset++) {
+      final date = firstDate.add(Duration(days: offset));
+      if (startInstantsForLocalDate(date).isNotEmpty) return date;
+    }
+    return null;
+  }
 }
 
 const tutoringSessionDurationMinutes = 60;

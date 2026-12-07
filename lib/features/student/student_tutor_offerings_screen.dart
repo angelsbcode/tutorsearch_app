@@ -318,11 +318,27 @@ class _TutoringRequestSheetState extends State<_TutoringRequestSheet> {
 
   Future<void> _chooseDate() async {
     final now = DateTime.now();
+    final firstDate = DateUtils.dateOnly(now);
+    final lastDate = firstDate.add(const Duration(days: 180));
+    final initialDate = _date != null && _isSelectable(_date!)
+        ? _date
+        : widget.offering.firstAvailableDate(from: firstDate);
+    if (initialDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No hay horarios futuros disponibles para esta materia.',
+          ),
+        ),
+      );
+      return;
+    }
+
     final selected = await showDatePicker(
       context: context,
-      initialDate: _date ?? DateUtils.dateOnly(now),
-      firstDate: DateUtils.dateOnly(now),
-      lastDate: DateUtils.dateOnly(now.add(const Duration(days: 180))),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
       selectableDayPredicate: _isSelectable,
     );
     if (selected == null || !mounted) return;
