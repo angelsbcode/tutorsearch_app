@@ -56,6 +56,13 @@ Cloud Functions para evitar reservar un horario ocupado.
 
 El precio mostrado es informativo; la app todavía no procesa pagos.
 
+Firestore crea las colecciones al guardar el primer documento. La app usa
+`user/{uid}` para perfiles, `tutorOfferings/{offeringId}` para materias
+publicadas, `tutoringRequests/{requestId}` para solicitudes y
+`userReports/{reportId}` para reportes administrativos. Las solicitudes se
+crean y actualizan únicamente mediante Cloud Functions; las reglas limitan las
+lecturas al alumno y tutor participantes.
+
 ## Desplegar las reglas y funciones
 
 Habilita Email/Password en Firebase Authentication y configura Cloud Firestore
@@ -71,5 +78,9 @@ firebase deploy --project tutorsearchapp-b7d46 --only functions,firestore:rules,
 
 Las reglas de Firestore y Storage de este repositorio se aplican al desplegarlas;
 revisa cualquier regla existente en Firebase Console antes de reemplazarla.
-Cloud Functions y Firebase Storage pueden requerir el plan Blaze. No se
-despliega nada automáticamente desde la app.
+Si la app muestra `permission-denied`, verifica que estas reglas y las
+Cloud Functions ya estén desplegadas en el mismo proyecto configurado en
+`firebase_options.dart`. No es necesario crear las colecciones manualmente.
+Cloud Functions requiere el plan Blaze. Antes de desplegar las reglas de
+Storage, crea el bucket desde Firebase Console (**Storage > Get started**).
+No se despliega nada automáticamente desde la app.

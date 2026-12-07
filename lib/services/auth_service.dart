@@ -79,6 +79,7 @@ class AuthService {
     final previousName = user.displayName;
     final previousPhotoUrl = user.photoURL;
     Reference? uploadedImage;
+    var imageUploaded = false;
     String? newPhotoUrl;
 
     try {
@@ -91,6 +92,7 @@ class AuthService {
           imageBytes,
           SettableMetadata(contentType: contentType),
         );
+        imageUploaded = true;
         newPhotoUrl = await uploadedImage.getDownloadURL();
       }
 
@@ -111,7 +113,13 @@ class AuthService {
         } else {
           await profileRef.set(previousData);
         }
-        await uploadedImage?.delete();
+        if (imageUploaded && uploadedImage != null) {
+          try {
+            await uploadedImage.delete();
+          } on FirebaseException catch (cleanupError) {
+            if (cleanupError.code != 'object-not-found') rethrow;
+          }
+        }
       } catch (rollbackError) {
         throw StateError(
           'No se pudo actualizar el perfil ($error) y la restauración '

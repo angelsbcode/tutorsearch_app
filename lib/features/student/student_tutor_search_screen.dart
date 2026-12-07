@@ -9,7 +9,7 @@ import '../shared/edit_profile_screen.dart';
 import '../auth/login_screen.dart';
 import 'student_tutor_offerings_screen.dart';
 import 'student_tutoring_requests_screen.dart';
-import 'role_mode_selection_screen.dart';
+import '../role_mode_selection_screen.dart';
 
 class StudentTutorSearchScreen extends StatefulWidget {
   const StudentTutorSearchScreen({

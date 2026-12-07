@@ -6,7 +6,14 @@ import '../../services/auth_service.dart';
 import '../../services/tutoring_service.dart';
 
 class TutorAgendaScreen extends StatefulWidget {
-  const TutorAgendaScreen({super.key});
+  const TutorAgendaScreen({
+    super.key,
+    required this.requests,
+    this.showCalendar = true,
+  });
+
+  final List<TutoringRequest> requests;
+  final bool showCalendar;
 
   @override
   State<TutorAgendaScreen> createState() => _TutorAgendaScreenState();
@@ -17,6 +24,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
   late DateTime _weekStart;
   late DateTime _selectedDate;
   String? _workingRequestId;
+  String _studentQuery = '';
 
   static const _weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   static const _months = [
@@ -147,7 +155,7 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
 
     final weekEnd = _weekStart.add(const Duration(days: 6));
     return StreamBuilder<List<TutoringRequest>>(
-      stream: _service.watchTutorRequests(user.uid),
+      stream: Stream<List<TutoringRequest>>.value(widget.requests),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return _AgendaMessage(
@@ -165,112 +173,134 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
               (request) => DateUtils.isSameDay(request.startsAt, _selectedDate),
             )
             .toList();
+        final visibleRequests = widget.showCalendar
+            ? dayRequests
+            : allRequests.where(_matchesSearch).toList();
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
           children: [
-            const Text(
-              'Mi agenda',
-              style: TextStyle(
-                color: AppColors.textoPrincipal,
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-              ),
+            Text(
+              widget.showCalendar ? 'Mi agenda' : 'Solicitudes de tutoría',
+              style: AppTextStyles.tituloPagina,
             ),
             const SizedBox(height: 7),
-            const Text(
-              'Revisa las solicitudes de tus alumnos y organiza tus tutorías.',
+            Text(
+              widget.showCalendar
+                  ? 'Revisa las solicitudes de tus alumnos y organiza tus tutorías.'
+                  : 'Busca a los tutorados que solicitaron una de tus materias.',
               style: AppTextStyles.cuerpoSecundario,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => _changeWeek(-1),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                Expanded(
-                  child: Text(
-                    '${_weekStart.day} a ${weekEnd.day} de '
-                    '${_months[weekEnd.month - 1]}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.textoPrincipal,
-                      fontWeight: FontWeight.w700,
-                    ),
+            if (widget.showCalendar) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () => _changeWeek(-1),
+                    icon: const Icon(Icons.chevron_left),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => _changeWeek(1),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
-            ),
-            Row(
-              children: List.generate(7, (index) {
-                final date = _weekStart.add(Duration(days: index));
-                final selected = DateUtils.isSameDay(date, _selectedDate);
-                final hasRequests = allRequests.any(
-                  (request) => DateUtils.isSameDay(request.startsAt, date),
-                );
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: InkWell(
-                      onTap: () => setState(() => _selectedDate = date),
-                      borderRadius: BorderRadius.circular(15),
-                      child: Container(
-                        height: 60,
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.primario
-                              : AppColors.superficie,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _weekdays[index],
-                              style: TextStyle(
-                                color: selected
-                                    ? AppColors.primarioClaro.withValues(
-                                        alpha: 0.7,
-                                      )
-                                    : AppColors.textoTerciario,
-                                fontSize: 10,
-                              ),
-                            ),
-                            Text(
-                              '${date.day}',
-                              style: TextStyle(
-                                color: selected
-                                    ? AppColors.superficie
-                                    : AppColors.textoPrincipal,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            if (hasRequests)
-                              Container(
-                                width: 4,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? AppColors.superficie
-                                      : AppColors.primario,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                          ],
-                        ),
+                  Expanded(
+                    child: Text(
+                      '${_weekStart.day} a ${weekEnd.day} de '
+                      '${_months[weekEnd.month - 1]}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.textoPrincipal,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                );
-              }),
-            ),
-            const SizedBox(height: 22),
+                  IconButton(
+                    onPressed: () => _changeWeek(1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+              Row(
+                children: List.generate(7, (index) {
+                  final date = _weekStart.add(Duration(days: index));
+                  final selected = DateUtils.isSameDay(date, _selectedDate);
+                  final hasRequests = allRequests.any(
+                    (request) => DateUtils.isSameDay(request.startsAt, date),
+                  );
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: InkWell(
+                        onTap: () => setState(() => _selectedDate = date),
+                        borderRadius: BorderRadius.circular(15),
+                        child: Container(
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppColors.primario
+                                : AppColors.superficie,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _weekdays[index],
+                                style: TextStyle(
+                                  color: selected
+                                      ? AppColors.primarioClaro.withValues(
+                                          alpha: 0.7,
+                                        )
+                                      : AppColors.textoTerciario,
+                                  fontSize: 10,
+                                ),
+                              ),
+                              Text(
+                                '${date.day}',
+                                style: TextStyle(
+                                  color: selected
+                                      ? AppColors.superficie
+                                      : AppColors.textoPrincipal,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              if (hasRequests)
+                                Container(
+                                  width: 4,
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AppColors.superficie
+                                        : AppColors.primario,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ] else ...[
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                onChanged: (value) =>
+                    setState(() => _studentQuery = value.trim().toLowerCase()),
+                decoration: const InputDecoration(
+                  hintText: 'Buscar por tutorado o materia',
+                  prefixIcon: Icon(Icons.search),
+                  filled: true,
+                  fillColor: AppColors.superficie,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(AppRadii.md),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
             Text(
-              'Solicitudes y tutorías · ${_formatDate(_selectedDate)}',
+              widget.showCalendar
+                  ? 'Solicitudes y tutorías · ${_formatDate(_selectedDate)}'
+                  : 'Solicitudes (${visibleRequests.length})',
               style: const TextStyle(
                 color: AppColors.textoPrincipal,
                 fontSize: 17,
@@ -278,13 +308,13 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            if (dayRequests.isEmpty)
+            if (visibleRequests.isEmpty)
               const _AgendaMessage(
                 icon: Icons.event_available_outlined,
-                message: 'No tienes solicitudes ni tutorías para este día.',
+                message: 'No hay solicitudes que coincidan.',
               )
             else
-              ...dayRequests.map(
+              ...visibleRequests.map(
                 (request) => _TutorRequestCard(
                   request: request,
                   working: _workingRequestId == request.id,
@@ -298,6 +328,13 @@ class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
         );
       },
     );
+  }
+
+  bool _matchesSearch(TutoringRequest request) {
+    if (_studentQuery.isEmpty) return true;
+    return request.studentName.toLowerCase().contains(_studentQuery) ||
+        request.studentEmail.toLowerCase().contains(_studentQuery) ||
+        request.subject.toLowerCase().contains(_studentQuery);
   }
 }
 
@@ -352,7 +389,7 @@ class _TutorRequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Alumno: ${request.studentName}',
+              'Tutorado: ${request.studentName}',
               style: const TextStyle(
                 color: AppColors.textoPrincipal,
                 fontWeight: FontWeight.w600,
