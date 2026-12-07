@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import 'admin_dashboard_screen.dart';
 import 'catalog_screen.dart';
 import 'student_tutor_search_screen.dart';
 import 'tutor_home_screen.dart';
 
 Widget homeForRole(String? role) {
   switch (role?.trim().toLowerCase()) {
+    case 'admin':
+      return const AdminDashboardScreen();
     case 'alumno':
       return const StudentTutorSearchScreen();
     case 'tutor':

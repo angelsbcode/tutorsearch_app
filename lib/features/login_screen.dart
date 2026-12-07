@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import 'auth_home_screen.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String correoInicial;
@@ -127,11 +128,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             IconButton(
-                              tooltip: 'Volver al registro',
+                              tooltip: 'Crear cuenta',
                               onPressed: () {
-                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const RegisterScreen(),
+                                  ),
+                                );
                               },
-                              icon: const Icon(Icons.arrow_back, color: texto),
+                              icon: const Icon(
+                                Icons.person_add_alt_1_outlined,
+                                color: texto,
+                              ),
                             ),
                             const SizedBox(height: 20),
                             Container(
@@ -261,9 +269,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const RegisterScreen(),
+                                    ),
+                                  ),
                                   child: const Text(
                                     'Regístrate',
                                     style: TextStyle(

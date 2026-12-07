@@ -1,0 +1,565 @@
+import 'package:flutter/material.dart';
+
+import '../models/tutoring_request.dart';
+import '../services/auth_service.dart';
+import '../services/tutoring_service.dart';
+
+class TutorAgendaScreen extends StatefulWidget {
+  const TutorAgendaScreen({super.key});
+
+  @override
+  State<TutorAgendaScreen> createState() => _TutorAgendaScreenState();
+}
+
+class _TutorAgendaScreenState extends State<TutorAgendaScreen> {
+  final TutoringService _service = TutoringService();
+  late DateTime _weekStart;
+  late DateTime _selectedDate;
+  String? _workingRequestId;
+
+  static const _weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  static const _months = [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final today = DateUtils.dateOnly(DateTime.now());
+    _weekStart = today.subtract(Duration(days: today.weekday - 1));
+    _selectedDate = today;
+  }
+
+  void _changeWeek(int amount) {
+    setState(() {
+      _weekStart = _weekStart.add(Duration(days: 7 * amount));
+      _selectedDate = _weekStart;
+    });
+  }
+
+  Future<void> _act(
+    TutoringRequest request,
+    String action, {
+    DateTime? proposedStart,
+  }) async {
+    setState(() => _workingRequestId = request.id);
+    try {
+      await _service.manageRequest(
+        requestId: request.id,
+        action: action,
+        proposedStartsAt: proposedStart,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            action == 'accept'
+                ? 'Tutoría confirmada.'
+                : action == 'reject'
+                ? 'Solicitud rechazada.'
+                : action == 'propose'
+                ? 'Se envió la propuesta al alumno.'
+                : 'Tutoría cancelada.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(AuthService.messageFor(error))));
+    } finally {
+      if (mounted) setState(() => _workingRequestId = null);
+    }
+  }
+
+  Future<void> _proposeNewTime(TutoringRequest request) async {
+    final now = DateTime.now();
+    final firstDate = DateUtils.dateOnly(now);
+    final initial = request.startsAt.isAfter(firstDate)
+        ? DateUtils.dateOnly(request.startsAt)
+        : firstDate;
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: firstDate.add(const Duration(days: 180)),
+      selectableDayPredicate: (date) =>
+          request.startInstantsForLocalDate(date).isNotEmpty,
+    );
+    if (selectedDate == null || !mounted) return;
+
+    final starts = request.startInstantsForLocalDate(selectedDate);
+    if (starts.isEmpty) return;
+
+    final proposed = await showModalBottomSheet<DateTime>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => _TimeChoiceSheet(starts: starts),
+    );
+    if (proposed == null || !mounted) return;
+    await _act(request, 'propose', proposedStart: proposed);
+  }
+
+  Future<void> _cancel(TutoringRequest request) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cancelar tutoría'),
+        content: Text(
+          '¿Quieres cancelar la tutoría de ${request.subject} con '
+          '${request.studentName}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Volver'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Cancelar tutoría'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _act(request, 'cancel');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = AuthService().currentUser;
+    if (user == null) {
+      return const Center(child: Text('Inicia sesión para ver tu agenda.'));
+    }
+
+    final weekEnd = _weekStart.add(const Duration(days: 6));
+    return StreamBuilder<List<TutoringRequest>>(
+      stream: _service.watchTutorRequests(user.uid),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return _AgendaMessage(
+            icon: Icons.cloud_off_outlined,
+            message: AuthService.messageFor(snapshot.error!),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final allRequests = snapshot.data!;
+        final dayRequests = allRequests
+            .where(
+              (request) => DateUtils.isSameDay(request.startsAt, _selectedDate),
+            )
+            .toList();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+          children: [
+            const Text(
+              'Mi agenda',
+              style: TextStyle(
+                color: Color(0xFF192236),
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'Revisa las solicitudes de tus alumnos y organiza tus tutorías.',
+              style: TextStyle(color: Color(0xFF71829C)),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                IconButton(
+                  onPressed: () => _changeWeek(-1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: Text(
+                    '${_weekStart.day} a ${weekEnd.day} de '
+                    '${_months[weekEnd.month - 1]}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF29364A),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _changeWeek(1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+            Row(
+              children: List.generate(7, (index) {
+                final date = _weekStart.add(Duration(days: index));
+                final selected = DateUtils.isSameDay(date, _selectedDate);
+                final hasRequests = allRequests.any(
+                  (request) => DateUtils.isSameDay(request.startsAt, date),
+                );
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: InkWell(
+                      onTap: () => setState(() => _selectedDate = date),
+                      borderRadius: BorderRadius.circular(15),
+                      child: Container(
+                        height: 60,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? const Color(0xFF4054B2)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _weekdays[index],
+                              style: TextStyle(
+                                color: selected
+                                    ? Colors.white70
+                                    : const Color(0xFF8A9BB5),
+                                fontSize: 10,
+                              ),
+                            ),
+                            Text(
+                              '${date.day}',
+                              style: TextStyle(
+                                color: selected
+                                    ? Colors.white
+                                    : const Color(0xFF29364A),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            if (hasRequests)
+                              Container(
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: selected
+                                      ? Colors.white
+                                      : const Color(0xFF4054B2),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              'Solicitudes y tutorías · ${_formatDate(_selectedDate)}',
+              style: const TextStyle(
+                color: Color(0xFF192236),
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (dayRequests.isEmpty)
+              const _AgendaMessage(
+                icon: Icons.event_available_outlined,
+                message: 'No tienes solicitudes ni tutorías para este día.',
+              )
+            else
+              ...dayRequests.map(
+                (request) => _TutorRequestCard(
+                  request: request,
+                  working: _workingRequestId == request.id,
+                  onAccept: () => _act(request, 'accept'),
+                  onReject: () => _act(request, 'reject'),
+                  onPropose: () => _proposeNewTime(request),
+                  onCancel: () => _cancel(request),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _TutorRequestCard extends StatelessWidget {
+  const _TutorRequestCard({
+    required this.request,
+    required this.working,
+    required this.onAccept,
+    required this.onReject,
+    required this.onPropose,
+    required this.onCancel,
+  });
+
+  final TutoringRequest request;
+  final bool working;
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+  final VoidCallback onPropose;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = request.status == 'pending';
+    final confirmed = request.status == 'confirmed';
+    final waitingForStudent = request.status == 'reschedule_pending';
+    final active = pending || confirmed || waitingForStudent;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    request.subject,
+                    style: const TextStyle(
+                      color: Color(0xFF192236),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                _TutorStatus(status: request.status),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Alumno: ${request.studentName}',
+              style: const TextStyle(
+                color: Color(0xFF29364A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (request.studentEmail.isNotEmpty)
+              Text(
+                request.studentEmail,
+                style: const TextStyle(color: Color(0xFF71829C), fontSize: 12),
+              ),
+            const SizedBox(height: 7),
+            Text(
+              '${_formatDateTime(request.startsAt)} · ${request.modality} · '
+              '\$${request.hourlyPrice.toStringAsFixed(2)}',
+              style: const TextStyle(color: Color(0xFF52657F)),
+            ),
+            if (waitingForStudent && request.proposedStartsAt != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Esperando respuesta al horario propuesto: '
+                '${_formatDateTime(request.proposedStartsAt!)}',
+                style: const TextStyle(color: Color(0xFF4054B2)),
+              ),
+            ],
+            if (pending) ...[
+              const SizedBox(height: 11),
+              Wrap(
+                spacing: 7,
+                children: [
+                  FilledButton(
+                    onPressed: working ? null : onAccept,
+                    child: const Text('Aceptar'),
+                  ),
+                  OutlinedButton(
+                    onPressed: working ? null : onReject,
+                    child: const Text('Rechazar'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: working ? null : onPropose,
+                    icon: const Icon(Icons.schedule, size: 17),
+                    label: const Text('Proponer horario'),
+                  ),
+                ],
+              ),
+            ],
+            if (confirmed) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 7,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: working ? null : onPropose,
+                    icon: const Icon(Icons.edit_calendar_outlined, size: 17),
+                    label: const Text('Reprogramar'),
+                  ),
+                  TextButton.icon(
+                    onPressed: working ? null : onCancel,
+                    icon: const Icon(Icons.event_busy_outlined),
+                    label: const Text('Cancelar'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFFB54747),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (waitingForStudent) ...[
+              const SizedBox(height: 6),
+              TextButton.icon(
+                onPressed: working ? null : onCancel,
+                icon: const Icon(Icons.event_busy_outlined),
+                label: const Text('Cancelar tutoría'),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFFB54747),
+                ),
+              ),
+            ],
+            if (working) const LinearProgressIndicator(),
+            if (!active && request.status != 'pending') ...[
+              const SizedBox(height: 5),
+              Text(
+                request.status == 'rejected'
+                    ? 'La solicitud fue rechazada.'
+                    : request.status == 'cancelled_by_tutor'
+                    ? 'Cancelada por el tutor.'
+                    : 'El alumno canceló esta tutoría.',
+                style: const TextStyle(color: Color(0xFF71829C), fontSize: 12),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TutorStatus extends StatelessWidget {
+  const _TutorStatus({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color, background) = switch (status) {
+      'confirmed' => (
+        'Confirmada',
+        const Color(0xFF118568),
+        const Color(0xFFE2F7F1),
+      ),
+      'rejected' => (
+        'Rechazada',
+        const Color(0xFFB54747),
+        const Color(0xFFFFE7E7),
+      ),
+      'cancelled_by_tutor' => (
+        'Cancelada',
+        const Color(0xFFB54747),
+        const Color(0xFFFFE7E7),
+      ),
+      'cancelled_by_student' => (
+        'Cancelada por alumno',
+        const Color(0xFF71829C),
+        const Color(0xFFE9EEF5),
+      ),
+      'reschedule_pending' => (
+        'Esperando alumno',
+        const Color(0xFF4054B2),
+        const Color(0xFFE9EDFF),
+      ),
+      _ => (
+        'Nueva solicitud',
+        const Color(0xFFAD6C00),
+        const Color(0xFFFFF2D8),
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _TimeChoiceSheet extends StatelessWidget {
+  const _TimeChoiceSheet({required this.starts});
+
+  final List<DateTime> starts;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: starts
+            .map(
+              (start) => ActionChip(
+                label: Text(_formatTime(start)),
+                onPressed: () => Navigator.pop(context, start),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
+class _AgendaMessage extends StatelessWidget {
+  const _AgendaMessage({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 12),
+      child: Column(
+        children: [
+          Icon(icon, size: 42, color: const Color(0xFF94A3B8)),
+          const SizedBox(height: 9),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFF64748B)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatDate(DateTime value) =>
+    '${value.day.toString().padLeft(2, '0')}/'
+    '${value.month.toString().padLeft(2, '0')}';
+
+String _formatDateTime(DateTime value) =>
+    '${_formatDate(value)} · ${_formatTime(value)}';
+
+String _formatTime(DateTime value) =>
+    '${value.hour.toString().padLeft(2, '0')}:'
+    '${value.minute.toString().padLeft(2, '0')}';

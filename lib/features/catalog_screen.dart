@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../core/core_theme.dart';
+import '../core/widgets/account_header.dart';
 import '../core/widgets/tutor_card.dart';
 import '../services/auth_service.dart';
 import 'detalle_tutor_screen.dart';
-import 'register_screen.dart';
+import 'edit_profile_screen.dart';
+import 'login_screen.dart';
 import '../models/tutor_model.dart';
 import '../repositories/tutor_repository.dart';
 
@@ -23,13 +25,19 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
   String textoBusqueda = '';
   bool _cerrandoSesion = false;
 
+  Future<void> _editarPerfil() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+    if (mounted) setState(() {});
+  }
+
   Future<void> _cerrarSesion() async {
     setState(() => _cerrandoSesion = true);
     try {
       await _auth.signOut();
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
         (_) => false,
       );
     } catch (error) {
@@ -87,40 +95,11 @@ class _TutorCatalogScreenState extends State<TutorCatalogScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'TutorUP',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Cerrar sesión',
-                      onPressed: _cerrandoSesion ? null : _cerrarSesion,
-                      icon: _cerrandoSesion
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.logout,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white24,
-                        fixedSize: const Size(36, 36),
-                      ),
-                    ),
-                  ],
+                AccountHeader(
+                  signingOut: _cerrandoSesion,
+                  onSignOut: _cerrarSesion,
+                  foregroundColor: Colors.white,
+                  onEditProfile: _editarPerfil,
                 ),
                 const SizedBox(height: 8),
                 const Text(

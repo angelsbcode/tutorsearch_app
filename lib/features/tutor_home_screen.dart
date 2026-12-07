@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../core/widgets/account_header.dart';
 import '../models/tutor_model.dart';
 import '../repositories/tutor_repository.dart';
 import '../services/auth_service.dart';
-import 'register_screen.dart';
-import 'student_tutor_search_screen.dart';
+import 'edit_profile_screen.dart';
+import 'login_screen.dart';
+import 'student_tutor_offerings_screen.dart';
+import 'tutor_agenda_screen.dart';
+import 'tutor_offerings_screen.dart';
 
 class TutorHomeScreen extends StatefulWidget {
   const TutorHomeScreen({super.key});
@@ -17,6 +21,12 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
   int _selectedTab = 0;
   TutorFilters _filters = const TutorFilters();
   bool _signingOut = false;
+
+  Future<void> _editProfile() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+    if (mounted) setState(() {});
+  }
 
   Future<void> _editFilters() async {
     final filters = await showModalBottomSheet<TutorFilters>(
@@ -36,7 +46,7 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
       await AuthService().signOut();
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
         (_) => false,
       );
     } catch (error) {
@@ -53,17 +63,32 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       body: SafeArea(
-        child: IndexedStack(
-          index: _selectedTab,
+        child: Column(
           children: [
-            _TutorRecommendations(
-              filters: _filters,
-              onEditFilters: _editFilters,
-              onBrowseAll: () => setState(() => _selectedTab = 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 12, 0),
+              child: AccountHeader(
+                signingOut: _signingOut,
+                onSignOut: _signOut,
+                onEditProfile: _editProfile,
+              ),
             ),
-            const TutorSearchContent(),
-            const _TutorAgenda(),
-            _TutorProfile(signingOut: _signingOut, onSignOut: _signOut),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedTab,
+                children: [
+                  _TutorRecommendations(
+                    filters: _filters,
+                    onEditFilters: _editFilters,
+                    onBrowseAll: () => setState(() => _selectedTab = 2),
+                  ),
+                  const TutorOfferingsScreen(),
+                  const StudentTutorOfferingsScreen(),
+                  const TutorAgendaScreen(),
+                  _TutorProfile(onEditProfile: _editProfile),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -75,6 +100,10 @@ class _TutorHomeScreenState extends State<TutorHomeScreen> {
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            label: 'Mis materias',
           ),
           NavigationDestination(icon: Icon(Icons.search), label: 'Buscar'),
           NavigationDestination(
@@ -1171,10 +1200,9 @@ String _weekdayShort(int weekday) {
 }
 
 class _TutorProfile extends StatelessWidget {
-  const _TutorProfile({required this.signingOut, required this.onSignOut});
+  const _TutorProfile({required this.onEditProfile});
 
-  final bool signingOut;
-  final VoidCallback onSignOut;
+  final VoidCallback onEditProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -1195,16 +1223,29 @@ class _TutorProfile extends StatelessWidget {
         CircleAvatar(
           radius: 34,
           backgroundColor: const Color(0xFF4659B8),
-          child: Text(
-            (user?.displayName?.isNotEmpty ?? false)
-                ? user!.displayName![0].toUpperCase()
-                : 'U',
-            style: const TextStyle(color: Colors.white, fontSize: 24),
-          ),
+          child: user?.photoURL == null
+              ? Text(
+                  (user?.displayName?.isNotEmpty ?? false)
+                      ? user!.displayName![0].toUpperCase()
+                      : 'U',
+                  style: const TextStyle(color: Colors.white, fontSize: 24),
+                )
+              : ClipOval(
+                  child: Image.network(
+                    user!.photoURL!,
+                    width: 68,
+                    height: 68,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.person, size: 38, color: Colors.white),
+                  ),
+                ),
         ),
         const SizedBox(height: 12),
         Text(
-          user?.displayName ?? 'Usuario TutorUP',
+          user?.displayName?.trim().isNotEmpty == true
+              ? user!.displayName!
+              : user?.email ?? 'Usuario TutorUP',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
@@ -1215,15 +1256,9 @@ class _TutorProfile extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         OutlinedButton.icon(
-          onPressed: signingOut ? null : onSignOut,
-          icon: signingOut
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.logout),
-          label: const Text('Cerrar sesión'),
+          onPressed: onEditProfile,
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Editar perfil'),
         ),
       ],
     );

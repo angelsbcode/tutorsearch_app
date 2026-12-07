@@ -1,17 +1,69 @@
-# tutorsearch_app
+# TutorUP
 
-A new Flutter project.
+Aplicación Flutter conectada con Firebase Authentication, Cloud Firestore y
+Firebase Storage. El acceso inicial es el inicio de sesión; desde ahí se puede
+abrir el registro si todavía no existe una cuenta.
 
-## Getting Started
+## Desarrollo local
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+La configuración FlutterFire del proyecto apunta a `tutorsearchapp-b7d46`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Perfiles
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Cada perfil se guarda en `user/{uid}`. El nombre se sincroniza con Firebase
+Authentication y Firestore; las fotos se guardan en
+`profile_photos/{uid}/...` y se limitan a 5 MB.
+
+## Panel administrativo
+
+El panel no acepta el campo `rol` de Firestore como prueba de administración.
+Requiere el custom claim `admin: true`, asignado por un propietario del proyecto
+con Firebase Admin SDK. Para asignar el claim a una cuenta existente:
+
+```powershell
+npm --prefix functions ci
+gcloud auth application-default login
+npm --prefix functions run grant-admin -- admin@upmh.edu.mx
+```
+
+El administrador debe cerrar sesión y volver a iniciarla para actualizar su
+token. El panel permite crear cuentas, cambiar el tipo de cuenta, enviar un
+correo para definir/restablecer contraseña, registrar reportes y eliminar
+permanentemente cuentas. La eliminación también borra el perfil, las fotos,
+las materias publicadas y las solicitudes de tutoría; no puede deshacerse.
+
+## Materias, disponibilidad y tutorías
+
+Los tutores pueden publicar una oferta por materia con descripción, modalidad,
+precio por hora y días/horario semanal. La disponibilidad se configura por
+materia. Los alumnos buscan ofertas activas y solicitan una hora disponible;
+la solicitud queda pendiente hasta que el tutor la acepte o rechace. El tutor
+también puede proponer otro horario. El alumno ve la solicitud en **Mis
+tutorías** y puede aceptar o rechazar el cambio, o cancelar la tutoría. Las
+solicitudes se guardan en Firestore y las acciones de agenda se validan en
+Cloud Functions para evitar reservar un horario ocupado.
+
+El precio mostrado es informativo; la app todavía no procesa pagos.
+
+## Desplegar las reglas y funciones
+
+Habilita Email/Password en Firebase Authentication y configura Cloud Firestore
+y Firebase Storage en el proyecto. El despliegue incluye las funciones para
+crear/gestionar solicitudes, las reglas de las nuevas colecciones y las reglas
+de Storage:
+
+```powershell
+npm --prefix functions ci
+npm --prefix functions run build
+firebase deploy --project tutorsearchapp-b7d46 --only functions,firestore:rules,storage
+```
+
+Las reglas de Firestore y Storage de este repositorio se aplican al desplegarlas;
+revisa cualquier regla existente en Firebase Console antes de reemplazarla.
+Cloud Functions y Firebase Storage pueden requerir el plan Blaze. No se
+despliega nada automáticamente desde la app.

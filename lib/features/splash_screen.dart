@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'auth_home_screen.dart';
-import 'onboarding_screen.dart';
+import 'login_screen.dart';
 import '../services/auth_service.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
 
       final destino = AuthService().currentUser == null
-          ? const OnboardingScreen()
+          ? const LoginScreen()
           : const AuthenticatedHomeScreen();
       Navigator.of(context)
           .pushReplacement(MaterialPageRoute(builder: (_) => destino));
