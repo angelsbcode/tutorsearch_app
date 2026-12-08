@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../../core/core_theme.dart';
 import '../../core/widgets/account_header.dart';
+import '../../models/tutoring_cart_item.dart';
 import '../../models/tutor_model.dart';
 import '../../repositories/tutor_repository.dart';
 import '../../services/auth_service.dart';
+import '../../services/tutoring_service.dart';
 import '../shared/edit_profile_screen.dart';
 import '../auth/login_screen.dart';
 import 'student_tutor_offerings_screen.dart';
+import 'student_tutoring_cart_screen.dart';
 import 'student_tutoring_requests_screen.dart';
 import '../role_mode_selection_screen.dart';
 
 class StudentTutorSearchScreen extends StatefulWidget {
-  const StudentTutorSearchScreen({
-    super.key,
-    this.allowModeSwitch = false,
-  });
+  const StudentTutorSearchScreen({super.key, this.allowModeSwitch = false});
 
   final bool allowModeSwitch;
 
@@ -27,6 +27,68 @@ class StudentTutorSearchScreen extends StatefulWidget {
 class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
   int _selectedTab = 1;
   bool _signingOut = false;
+  bool _submittingCart = false;
+  final List<TutoringCartItem> _cartItems = [];
+  final TutoringService _tutoringService = TutoringService();
+
+  void _addToCart(TutoringCartItem item) {
+    if (_cartItems.any((existing) => existing.conflictsWith(item))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ya tienes otra tutoría en ese horario en el carrito.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _cartItems.add(item));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tutoría agregada al carrito.')),
+    );
+  }
+
+  void _removeFromCart(String itemId) {
+    setState(() => _cartItems.removeWhere((item) => item.id == itemId));
+  }
+
+  Future<void> _submitCart() async {
+    if (_submittingCart || _cartItems.isEmpty) return;
+
+    setState(() => _submittingCart = true);
+    var sentCount = 0;
+    Object? failure;
+    try {
+      for (final item in List<TutoringCartItem>.of(_cartItems)) {
+        try {
+          await _tutoringService.requestTutoring(
+            offering: item.offering,
+            startsAt: item.startsAt,
+          );
+        } catch (error) {
+          failure = error;
+          break;
+        }
+
+        if (!mounted) return;
+        setState(() {
+          _cartItems.removeWhere((cartItem) => cartItem.id == item.id);
+        });
+        sentCount++;
+      }
+
+      if (!mounted) return;
+      final message = failure == null
+          ? 'Se enviaron $sentCount solicitudes. No se realizó ningún cobro.'
+          : sentCount == 0
+          ? AuthService.messageFor(failure)
+          : 'Se enviaron $sentCount solicitudes; las demás siguen en el '
+                'carrito. ${AuthService.messageFor(failure)}';
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } finally {
+      if (mounted) setState(() => _submittingCart = false);
+    }
+  }
 
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
@@ -54,9 +116,7 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
 
   void _switchMode() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => const RoleModeSelectionScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const RoleModeSelectionScreen()),
       (_) => false,
     );
   }
@@ -84,7 +144,13 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
                   _StudentWelcome(
                     onSearch: () => setState(() => _selectedTab = 1),
                   ),
-                  const StudentTutorOfferingsScreen(),
+                  StudentTutorOfferingsScreen(onAddToCart: _addToCart),
+                  StudentTutoringCartScreen(
+                    items: List.unmodifiable(_cartItems),
+                    submitting: _submittingCart,
+                    onRemove: _removeFromCart,
+                    onSubmit: _submitCart,
+                  ),
                   const StudentTutoringRequestsScreen(),
                   _StudentProfile(onEditProfile: _editProfile),
                 ],
@@ -96,13 +162,26 @@ class _StudentTutorSearchScreenState extends State<StudentTutorSearchScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedTab,
         onDestinationSelected: (index) => setState(() => _selectedTab = index),
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
           ),
           NavigationDestination(icon: Icon(Icons.search), label: 'Buscar'),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: _cartItems.isNotEmpty,
+              label: Text('${_cartItems.length}'),
+              child: Icon(Icons.shopping_cart_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: _cartItems.isNotEmpty,
+              label: Text('${_cartItems.length}'),
+              child: Icon(Icons.shopping_cart),
+            ),
+            label: 'Carrito',
+          ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month),
@@ -178,7 +257,10 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
           onChanged: (value) => setState(() => _query = value.trim()),
           decoration: InputDecoration(
             hintText: 'Nombre o materia',
-            prefixIcon: const Icon(Icons.search, color: AppColors.textoTerciario),
+            prefixIcon: const Icon(
+              Icons.search,
+              color: AppColors.textoTerciario,
+            ),
             filled: true,
             fillColor: AppColors.superficie,
             contentPadding: const EdgeInsets.symmetric(vertical: 15),
@@ -235,7 +317,10 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
         const SizedBox(height: 20),
         Text(
           '${_filteredTutors.length} tutores disponibles',
-          style: const TextStyle(color: AppColors.textoSecundario, fontSize: 13),
+          style: const TextStyle(
+            color: AppColors.textoSecundario,
+            fontSize: 13,
+          ),
         ),
         const SizedBox(height: 12),
         if (_filteredTutors.isEmpty)
@@ -356,10 +441,7 @@ class _TutorSearchContentState extends State<TutorSearchContent> {
                   tutor.diasDisponibles.isEmpty
                       ? 'Consulta disponibilidad'
                       : 'Libre ${tutor.diasDisponibles.join(', ')}',
-                  style: const TextStyle(
-                    color: AppColors.exito,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: AppColors.exito, fontSize: 11),
                 ),
               ],
             ),
@@ -401,7 +483,10 @@ class _SearchFilterButton extends StatelessWidget {
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.textoMedio, fontSize: 12),
+                style: const TextStyle(
+                  color: AppColors.textoMedio,
+                  fontSize: 12,
+                ),
               ),
             ),
             const Icon(Icons.keyboard_arrow_down, size: 17),
@@ -468,7 +553,11 @@ class _StudentWelcome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Spacer(),
-          const Icon(Icons.school_outlined, size: 52, color: AppColors.primario),
+          const Icon(
+            Icons.school_outlined,
+            size: 52,
+            color: AppColors.primario,
+          ),
           const SizedBox(height: 20),
           const Text(
             'Encuentra apoyo para tus materias',
@@ -528,7 +617,10 @@ class _StudentProfile extends StatelessWidget {
                   (user?.displayName?.isNotEmpty ?? false)
                       ? user!.displayName![0].toUpperCase()
                       : 'U',
-                  style: const TextStyle(color: AppColors.superficie, fontSize: 24),
+                  style: const TextStyle(
+                    color: AppColors.superficie,
+                    fontSize: 24,
+                  ),
                 )
               : ClipOval(
                   child: Image.network(
@@ -536,8 +628,11 @@ class _StudentProfile extends StatelessWidget {
                     width: 68,
                     height: 68,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) =>
-                        const Icon(Icons.person, size: 38, color: AppColors.superficie),
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.person,
+                      size: 38,
+                      color: AppColors.superficie,
+                    ),
                   ),
                 ),
         ),

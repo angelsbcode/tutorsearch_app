@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/core_theme.dart';
 import '../../models/tutor_offering.dart';
+import '../../models/tutoring_cart_item.dart';
 import '../../services/auth_service.dart';
 import '../../services/tutoring_service.dart';
 import 'tutor_reviews_screen.dart';
 
 class StudentTutorOfferingsScreen extends StatefulWidget {
-  const StudentTutorOfferingsScreen({super.key});
+  const StudentTutorOfferingsScreen({required this.onAddToCart, super.key});
+
+  final ValueChanged<TutoringCartItem> onAddToCart;
 
   @override
   State<StudentTutorOfferingsScreen> createState() =>
@@ -19,7 +22,7 @@ class _StudentTutorOfferingsScreenState
   final TutoringService _service = TutoringService();
   String _query = '';
 
-  Future<void> _request(TutorOffering offering) async {
+  Future<void> _addToCart(TutorOffering offering) async {
     final requested = await showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
@@ -28,20 +31,9 @@ class _StudentTutorOfferingsScreenState
       builder: (context) => _TutoringRequestSheet(offering: offering),
     );
     if (requested == null || !mounted) return;
-
-    try {
-      await _service.requestTutoring(offering: offering, startsAt: requested);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Solicitud enviada. Espera la respuesta del tutor.'),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AuthService.messageFor(error))));
-    }
+    widget.onAddToCart(
+      TutoringCartItem(offering: offering, startsAt: requested),
+    );
   }
 
   @override
@@ -143,7 +135,7 @@ class _StudentTutorOfferingsScreenState
           .map(
             (offering) => _TutorOfferingCard(
               offering: offering,
-              onRequest: () => _request(offering),
+              onAddToCart: () => _addToCart(offering),
               onViewReviews: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(
                   builder: (_) => TutorReviewsScreen(
@@ -162,12 +154,12 @@ class _StudentTutorOfferingsScreenState
 class _TutorOfferingCard extends StatelessWidget {
   const _TutorOfferingCard({
     required this.offering,
-    required this.onRequest,
+    required this.onAddToCart,
     required this.onViewReviews,
   });
 
   final TutorOffering offering;
-  final VoidCallback onRequest;
+  final VoidCallback onAddToCart;
   final VoidCallback onViewReviews;
 
   @override
@@ -298,8 +290,8 @@ class _TutorOfferingCard extends StatelessWidget {
                 ),
                 if (offering.bookable)
                   FilledButton(
-                    onPressed: onRequest,
-                    child: const Text('Solicitar tutoría'),
+                    onPressed: onAddToCart,
+                    child: const Text('Agregar al carrito'),
                   )
                 else
                   const _OfferingPill('No agendable'),
@@ -441,7 +433,7 @@ class _TutoringRequestSheetState extends State<_TutoringRequestSheet> {
               onPressed: _start == null
                   ? null
                   : () => Navigator.pop(context, _start),
-              child: const Text('Continuar con la solicitud'),
+              child: const Text('Agregar al carrito'),
             ),
           ),
         ],

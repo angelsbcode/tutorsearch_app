@@ -59,6 +59,11 @@ Cloud Functions para evitar reservar un horario ocupado.
 
 El precio mostrado es informativo; la app todavía no procesa pagos.
 
+En la búsqueda, el alumno puede agregar varias sesiones de una hora al carrito,
+elegir un horario para cada una y revisar el total estimado. Al enviar, se crea
+una solicitud independiente por sesión; el carrito no cobra ni persiste al
+cerrar la app. El envío requiere las Cloud Functions desplegadas.
+
 Al terminar una tutoría confirmada, el alumno puede dejar una calificación de
 1 a 5 y un comentario opcional. Las reseñas son anónimas y solo se aceptan una
 vez por solicitud; Cloud Functions valida la cuenta participante y el horario
